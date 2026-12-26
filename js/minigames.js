@@ -175,6 +175,7 @@
         '<div class="mg-controls" id="mg-controls">' + controlsHtml + '</div>' +
       '</div>';
     var q = function (id) { return container.querySelector('#' + id); };
+    var lastSpoken = '';
     var api = {
       q: q,
       setInstruction: function (txt, tone) {
@@ -182,6 +183,10 @@
         el.textContent = txt;
         el.setAttribute('data-tone', tone || '');
         el.classList.remove('mg-bump'); void el.offsetWidth; el.classList.add('mg-bump');
+        if (o.onSpeak && txt && txt !== lastSpoken) {
+          lastSpoken = txt;
+          o.onSpeak(txt);
+        }
       },
       announce: function (txt) { q('mg-live').textContent = txt; },
       setProgress: function (pct) {

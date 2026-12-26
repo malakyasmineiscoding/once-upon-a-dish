@@ -219,6 +219,10 @@
           </div>
 
           <div class="stage-actions">
+            <button type="button" class="ui-btn ui-btn-ghost" id="btn-voice-toggle" aria-pressed="true">
+              <span aria-hidden="true" id="btn-voice-icon">🔊</span>
+              <span id="btn-voice-label">Tiana voice</span>
+            </button>
             <button type="button" class="ui-btn ui-btn-ghost" id="btn-hint">
               <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2v.3h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>
@@ -371,6 +375,14 @@
               <span class="step-action-pill" id="step-action-pill">Step 1 of 5</span>
             </div>
             <p class="step-action-eyebrow" id="step-action-eyebrow" hidden></p>
+            <div class="step-action-voice" id="step-action-voice">
+              <img src="assets/characters/tiana.jpg" alt="" class="step-voice-avatar" id="step-action-char-avatar" />
+              <span class="step-voice-who" id="step-action-char-label">Tiana</span>
+              <button type="button" class="ui-btn ui-btn-small step-voice-btn" id="btn-step-action-listen" aria-pressed="false">
+                <span aria-hidden="true" id="step-action-listen-icon">🔊</span>
+                <span id="step-action-listen-label">Listen</span>
+              </button>
+            </div>
             <h2 class="step-action-heading" id="step-action-heading">Measure the Flour</h2>
             <p class="step-action-desc" id="step-action-desc">Find the flour sack on the counter.</p>
             <div class="step-action-swap" id="step-action-swap" hidden>
@@ -399,6 +411,9 @@
             <div class="complete-hero">
               <img src="" alt="" class="complete-dish-photo" id="complete-dish-photo" />
               <img src="assets/characters/tiana.jpg" alt="Tiana celebrating" class="complete-helper-img" id="complete-helper-img" />
+              <button type="button" class="complete-voice-btn" id="btn-complete-listen" aria-label="Listen to Tiana">
+                <span aria-hidden="true">🔊</span>
+              </button>
             </div>
             <h2 class="complete-title" id="complete-title">You made it!</h2>
             <p class="complete-subtitle" id="complete-subtitle">Great cooking! Every item is in your tray.</p>

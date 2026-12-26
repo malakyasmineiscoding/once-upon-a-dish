@@ -251,6 +251,8 @@
     niceWork: { en: 'Nice work, little chef!', fr: 'Bravo, petit chef !', ar: 'أحسنت أيها الطاهي الصغير!' },
     askAdult: { en: 'Ask a grown-up to do this step.', fr: 'Demande à un adulte de faire cette étape.', ar: 'اطلب من شخص بالغ تنفيذ هذه الخطوة.' },
     readAloud: { en: 'Read aloud', fr: 'Lire à voix haute', ar: 'اقرأ بصوت عالٍ' },
+    listenStep: { en: 'Listen to {helper} read step {n}', fr: 'Écouter {helper} lire l’étape {n}', ar: 'استمع للخطوة {n} بصوت {helper}' },
+    listenAll: { en: 'Listen with {helper}', fr: 'Écouter avec {helper}', ar: 'استمع بصوت {helper}' },
     back: { en: 'Back', fr: 'Retour', ar: 'السابق' },
     next: { en: 'Next', fr: 'Suivant', ar: 'التالي' },
     finish: { en: 'Finish', fr: 'Terminer', ar: 'إنهاء' },
@@ -814,10 +816,13 @@
       var swapNotes = matchedSwaps.map(function (sw) {
         return '<div class="step-swap-note"><span aria-hidden="true">⇄</span> ' + escapeHtml(tr(SITE_TEXT.usingAltStep, lang)) + ' <strong>' + escapeHtml(sw.adapt.text) + '</strong></div>';
       }).join('');
+      var helperName = tr(WORLD_INFO[w].helper, lang);
+      var speakLbl = tr(SITE_TEXT.listenStep, lang).replace('{helper}', helperName).replace('{n}', String(i + 1));
       return '<li class="step-card' + (s.adultOnly ? ' is-adult' : '') + '">' +
         '<span class="step-num" aria-hidden="true">' + (i + 1) + '</span>' +
-        '<div>' + (s.adultOnly ? '<span class="cat-tag cat-caution"><span aria-hidden="true">⚠</span> ' + escapeHtml(tr(SITE_TEXT.adult, lang)) + '</span>' : '') +
-        '<p><bdi>' + escapeHtml(tr(s.text, lang)) + '</bdi></p>' + swapNotes + '</div></li>';
+        '<div class="step-card-body">' + (s.adultOnly ? '<span class="cat-tag cat-caution"><span aria-hidden="true">⚠</span> ' + escapeHtml(tr(SITE_TEXT.adult, lang)) + '</span>' : '') +
+        '<p><bdi>' + escapeHtml(tr(s.text, lang)) + '</bdi></p>' + swapNotes + '</div>' +
+        '<button type="button" class="step-speak-btn" data-step-idx="' + i + '" aria-label="' + escapeHtml(speakLbl) + '" title="' + escapeHtml(speakLbl) + '"><span aria-hidden="true">🔊</span></button></li>';
     }).join('');
 
     var allergenHtml = present.length
@@ -1008,7 +1013,8 @@
       ctx.openSiteModal(tr(SITE_TEXT.startCooking, ctx.lang), html);
       var rb = document.getElementById('cook-read');
       if (rb) rb.addEventListener('click', function () {
-        if ('speechSynthesis' in window) {
+        if (ctx.speakText) ctx.speakText(tr(step.text, ctx.lang), w);
+        else if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
           var u = new SpeechSynthesisUtterance(tr(step.text, ctx.lang)); u.lang = ctx.lang === 'ar' ? 'ar-SA' : (ctx.lang === 'fr' ? 'fr-FR' : 'en-US'); u.rate = 0.88; window.speechSynthesis.speak(u);
         }
@@ -1016,7 +1022,10 @@
       var bb = document.getElementById('cook-back');
       if (bb) bb.addEventListener('click', function () { idx--; draw(); });
       var nb = document.getElementById('cook-next');
-      if (nb) nb.addEventListener('click', function () { if (!step) { ctx.closeSiteModal(); return; } idx++; draw(); });
+      if (nb) nb.addEventListener('click', function () { if (!step) { if (ctx.stopSpeech) ctx.stopSpeech(); ctx.closeSiteModal(); return; } idx++; draw(); });
+      if (ctx.readAloudDefault && ctx.speakText) {
+        ctx.speakText(step ? tr(step.text, ctx.lang) : tr(SITE_TEXT.niceWork, ctx.lang), w);
+      }
     }
     draw();
   }
@@ -1186,6 +1195,14 @@
       if (ck) ck.addEventListener('click', function () { openCookModal(recipe, ctx); });
       var sw = document.getElementById('btn-detail-swaps');
       if (sw) sw.addEventListener('click', function () { openSwapsModal(recipe, ctx); });
+      var rw = worldOf(recipe);
+      container.querySelectorAll('.step-speak-btn[data-step-idx]').forEach(function (sb) {
+        sb.addEventListener('click', function () {
+          var sIdx = parseInt(sb.getAttribute('data-step-idx'), 10);
+          var st = recipe.steps[sIdx];
+          if (st && ctx.speakText) ctx.speakText(tr(st.text, ctx.lang), rw);
+        });
+      });
       return;
     }
     if (route.page === 'saved') {
@@ -1250,7 +1267,7 @@
     if (avatarBtn) avatarBtn.addEventListener('click', cycleQuote);
     if (nextTipBtn) nextTipBtn.addEventListener('click', cycleQuote);
     if (speakBtn) speakBtn.addEventListener('click', function () {
-      if (ctx.speakText && quoteEl) ctx.speakText(quoteEl.textContent);
+      if (ctx.speakText && quoteEl) ctx.speakText(quoteEl.textContent, activeWorld);
     });
 
     container.querySelectorAll('[data-switch-world]').forEach(function (btn) {

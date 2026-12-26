@@ -216,7 +216,7 @@
   .world-pill-btn { flex: 0 0 auto; min-height: 38px; padding: 4px 11px; font-size: 0.78rem; }
   .stage-actions { flex: 0 0 auto; gap: 6px; }
   .stage-actions .ui-btn { width: 44px; height: 44px; min-height: 44px; padding: 0; justify-content: center; border-radius: 50%; }
-  #btn-hint-label, #btn-help-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #btn-voice-label, #btn-hint-label, #btn-help-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
   /* quest card: full-width strip under the HUD */
   .quest-card {

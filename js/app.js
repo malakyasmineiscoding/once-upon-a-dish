@@ -19,7 +19,7 @@
     contrast: false,
     colorblind: false,
     reducedMotion: window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-    readAloudDefault: false,
+    readAloudDefault: true,
     kitchenZoom: 1,
     kitchenMagnify: false,
     wandCursor: true
@@ -57,7 +57,15 @@
       helperAsideLabel: 'Cooking helper',
       trayLabel: 'Ingredient tray',
       cookingStepsLabel: 'Cooking steps',
-      closeBtn: 'Close'
+      closeBtn: 'Close',
+      voiceOn: '{helper}’s voice: On',
+      voiceOff: '{helper}’s voice: Off',
+      voiceShortOn: '{helper} voice',
+      voiceShortOff: 'Voice off',
+      listenBtn: 'Listen',
+      stopBtn: 'Stop',
+      helperSays: '{helper}’s tip',
+      listenToHelper: 'Listen to {helper}'
     },
     fr: {
       worlds: 'Mondes', recipes: 'Recettes', kitchen: 'Cuisine à 360°', about: 'À propos', saved: 'Enregistrées', recipe: 'Recette',
@@ -89,7 +97,15 @@
       helperAsideLabel: 'Guide culinaire',
       trayLabel: 'Plateau d’ingrédients',
       cookingStepsLabel: 'Étapes de cuisson',
-      closeBtn: 'Fermer'
+      closeBtn: 'Fermer',
+      voiceOn: 'Voix de {helper} : Activée',
+      voiceOff: 'Voix de {helper} : Coupée',
+      voiceShortOn: 'Voix · {helper}',
+      voiceShortOff: 'Son coupé',
+      listenBtn: 'Écouter',
+      stopBtn: 'Arrêter',
+      helperSays: 'Conseil de {helper}',
+      listenToHelper: 'Écouter {helper}'
     },
     ar: {
       worlds: 'العوالم', recipes: 'الوصفات', kitchen: 'مطبخ ٣٦٠°', about: 'عن الموقع', saved: 'المحفوظة', recipe: 'وصفة',
@@ -121,7 +137,15 @@
       helperAsideLabel: 'مساعد الطهي',
       trayLabel: 'صينية المكوّنات',
       cookingStepsLabel: 'خطوات الطهي',
-      closeBtn: 'إغلاق'
+      closeBtn: 'إغلاق',
+      voiceOn: 'صوت {helper}: مفعّل',
+      voiceOff: 'صوت {helper}: متوقف',
+      voiceShortOn: 'صوت {helper}',
+      voiceShortOff: 'الصوت متوقف',
+      listenBtn: 'استمع',
+      stopBtn: 'إيقاف',
+      helperSays: 'تعليمات {helper}',
+      listenToHelper: 'استمع إلى {helper}'
     }
   };
 
@@ -165,6 +189,7 @@
       'kitchen-stage', 'hotspot-layer', 'sparkle-layer',
       'drag-hint', 'drag-hint-text',
       'btn-hint', 'btn-hint-label', 'btn-help', 'btn-help-label',
+      'btn-voice-toggle', 'btn-voice-icon', 'btn-voice-label',
       'quest-card', 'quest-icon', 'quest-step', 'quest-title', 'quest-dir', 'quest-adult', 'quest-adult-text', 'quest-show', 'quest-show-label',
       'edge-left', 'edge-right', 'edge-left-icon', 'edge-right-icon',
       'btn-pan-left', 'btn-pan-right',
@@ -176,9 +201,11 @@
       'intro-quest-title', 'intro-quest-list', 'intro-minigames', 'intro-minigames-text',
       'intro-howto-title', 'intro-howto-1', 'intro-howto-2', 'intro-howto-3',
       'intro-read-toggle', 'intro-read-label', 'btn-start', 'btn-start-label',
-      'overlay-complete', 'confetti', 'complete-dish-photo', 'complete-helper-img', 'complete-title', 'complete-subtitle', 'complete-dish-name',
+      'overlay-complete', 'confetti', 'complete-dish-photo', 'complete-helper-img', 'btn-complete-listen', 'complete-title', 'complete-subtitle', 'complete-dish-name',
       'complete-scene-label', 'complete-scene-text',
       'overlay-step-action', 'step-action-media', 'step-action-game', 'step-action-eyebrow',
+      'step-action-voice', 'step-action-char-avatar', 'step-action-char-label',
+      'btn-step-action-listen', 'step-action-listen-icon', 'step-action-listen-label',
       'step-action-img', 'step-action-pill', 'step-action-heading', 'step-action-desc',
       'step-action-swap', 'step-action-swap-text', 'step-action-adult', 'step-action-adult-text',
       'step-action-progress-fill', 'btn-step-action-back', 'btn-step-action-do',
@@ -438,7 +465,7 @@
     el['toggle-contrast'].checked = !!settings.contrast;
     el['toggle-colorblind'].checked = !!settings.colorblind;
     el['toggle-reduced-motion'].checked = !!settings.reducedMotion;
-    el['toggle-read-default'].checked = !!settings.readAloudDefault;
+    el['toggle-read-default'].checked = settings.readAloudDefault !== false;
     el['toggle-magnify'].checked = !!settings.kitchenMagnify;
     el['toggle-wand'].checked = settings.wandCursor !== false;
     updateBulkButtons();
@@ -773,7 +800,7 @@
     var nAlg = settings.allergies.length, totalAlg = data.allergens.length;
     el['btn-select-all-allergies'].setAttribute('aria-disabled', String(nAlg >= totalAlg));
     el['btn-clear-allergies'].setAttribute('aria-disabled', String(nAlg === 0));
-    var onCount = A11Y_FLAGS.filter(function (k) { return k === 'wandCursor' ? settings[k] !== false : !!settings[k]; }).length;
+    var onCount = A11Y_FLAGS.filter(function (k) { return (k === 'wandCursor' || k === 'readAloudDefault') ? settings[k] !== false : !!settings[k]; }).length;
     el['btn-a11y-all-on'].setAttribute('aria-disabled', String(onCount === A11Y_FLAGS.length));
     el['btn-a11y-all-off'].setAttribute('aria-disabled', String(onCount === 0));
   }
@@ -935,7 +962,7 @@
       el['helper-message'].textContent = message;
       el['helper-bubble'].classList.remove('is-new'); void el['helper-bubble'].offsetWidth; el['helper-bubble'].classList.add('is-new');
     }
-    if (autoSpeak && settings.readAloudDefault && isKitchenVisible() && el['overlay-intro'].hidden) speakText(message);
+    if (autoSpeak && settings.readAloudDefault !== false && isKitchenVisible() && el['overlay-intro'].hidden) speakText(message, settings.franchise);
   }
 
   function showToast(text) {
@@ -1020,6 +1047,15 @@
     el['step-action-adult-text'].textContent = ui('adultBanner');
     el['btn-step-action-back'].textContent = ui('stepActionBack');
 
+    var helperName = tr(f.helper.name);
+    if (el['step-action-char-avatar']) {
+      el['step-action-char-avatar'].src = f.helper.avatars.neutral || f.helper.avatars.happy;
+      el['step-action-char-avatar'].alt = helperName;
+    }
+    if (el['step-action-char-label']) {
+      el['step-action-char-label'].textContent = ex('helperSays', { helper: helperName });
+    }
+
     var doBtn = el['btn-step-action-do'];
     doBtn.disabled = false;
     if (hasGame) {
@@ -1032,16 +1068,17 @@
         itemName: itemLabel(item),
         image: item.actionImage,
         reducedMotion: !!settings.reducedMotion,
+        onSpeak: function (msg) {
+          if (settings.readAloudDefault !== false) speakText(msg, settings.franchise);
+        },
         onComplete: function () {
           activeGameDone = true;
           doBtn.disabled = false;
           doBtn.className = 'ui-btn ui-btn-primary mg-ready';
           doBtn.innerHTML = '<span aria-hidden="true">🧺</span> ' + ui('mgAddToTray');
           setTimeout(function () { doBtn.focus(); }, settings.reducedMotion ? 0 : 450);
-          if (settings.readAloudDefault) speakText(el['step-action-game'].querySelector('.mg-instruction').textContent);
         }
       });
-      if (settings.readAloudDefault) speakText(el['step-action-game'].querySelector('.mg-instruction').textContent);
       var first = el['step-action-game'].querySelector('.mg-controls button:not([hidden]), .mg-gate button');
       (first || doBtn).focus();
     } else {
@@ -1053,11 +1090,15 @@
       doBtn.textContent = tr(item.actionBtn) || ui('stepActionDefaultBtn');
       el['overlay-step-action'].hidden = false;
       doBtn.focus();
+      if (settings.readAloudDefault !== false) {
+        speakText((tr(item.actionTitle) || tr(item.name)) + '. ' + (tr(item.helperPrompt) || tr(item.tip)), settings.franchise);
+      }
     }
     updateQuest(true);
   }
 
   function closeStepAction() {
+    stopSpeech();
     if (activeGame) { activeGame.destroy(); activeGame = null; }
     el['overlay-step-action'].hidden = true;
     var back = activeActionBtn;
@@ -1107,6 +1148,10 @@
     el['edge-left'].hidden = el['edge-right'].hidden = true;
     launchConfetti();
     el['btn-cook-again'].focus();
+    var f = getFranchise();
+    if (settings.readAloudDefault !== false) {
+      speakText(ui('completeTitle') + ' ' + tr(f.helper.completeMessage), settings.franchise);
+    }
   }
 
   function launchConfetti() {
@@ -1154,34 +1199,129 @@
     updateHelper(true); showToast(msg);
   }
 
-  /* ------------------------------------------------------------ speech */
+  /* ------------------------------------------------------------ character voices & speech */
+  var CHAR_VOICES = {
+    disney: {
+      pitch: 1.12,
+      rate: 0.96,
+      hints: {
+        en: ['aria', 'jenny', 'samantha', 'victoria', 'ava', 'zira', 'google us english', 'female'],
+        fr: ['denise', 'amélie', 'amelie', 'hortense', 'celine', 'audrey', 'female'],
+        ar: ['zariyah', 'salma', 'mariam', 'laila', 'female']
+      }
+    },
+    ghibli: {
+      pitch: 1.00,
+      rate: 0.88,
+      hints: {
+        en: ['sonia', 'libby', 'hazel', 'karen', 'moira', 'serena', 'google uk english female', 'emma', 'female'],
+        fr: ['celeste', 'eloise', 'julie', 'marie', 'brigitte', 'hortense', 'female'],
+        ar: ['salma', 'rana', 'amina', 'laila', 'zariyah', 'female']
+      }
+    },
+    cartoon: {
+      pitch: 0.70,
+      rate: 0.82,
+      hints: {
+        en: ['guy', 'christopher', 'eric', 'david', 'daniel', 'mark', 'alex', 'george', 'ryan', 'google uk english male', 'male'],
+        fr: ['henri', 'paul', 'thomas', 'remy', 'claude', 'alain', 'male'],
+        ar: ['hamed', 'shakir', 'naayf', 'majed', 'tarik', 'male']
+      }
+    }
+  };
+  var cachedVoices = [];
+  function refreshVoices() {
+    if (!('speechSynthesis' in window)) return;
+    try { cachedVoices = window.speechSynthesis.getVoices() || []; } catch (e) {}
+  }
+  if ('speechSynthesis' in window) {
+    refreshVoices();
+    try {
+      if (window.speechSynthesis.addEventListener) window.speechSynthesis.addEventListener('voiceschanged', refreshVoices);
+      else window.speechSynthesis.onvoiceschanged = refreshVoices;
+    } catch (e) {}
+  }
+  function pickCharacterVoice(world, loc) {
+    if (!cachedVoices.length) refreshVoices();
+    var profile = CHAR_VOICES[world] || CHAR_VOICES.disney;
+    var candidates = cachedVoices.filter(function (v) { return v.lang && v.lang.toLowerCase().indexOf(loc) === 0; });
+    if (!candidates.length) return null;
+    var hints = (profile.hints && profile.hints[loc]) || [];
+    var scored = candidates.map(function (v, idx) {
+      var name = (v.name || '').toLowerCase();
+      var score = 0;
+      for (var i = 0; i < hints.length; i++) {
+        if (name.indexOf(hints[i]) >= 0) { score += 100 - i * 4; break; }
+      }
+      if (/natural|online|neural|premium/.test(name)) score += 12;
+      if (world === 'cartoon' && /female|zira|hazel|aria|jenny|sonia|denise|hortense|zariyah|salma/.test(name)) score -= 60;
+      if (world !== 'cartoon' && /\bmale\b|david|mark|guy|daniel|george|henri|paul|thomas|hamed|shakir/.test(name)) score -= 40;
+      return { v: v, score: score, idx: idx };
+    });
+    scored.sort(function (a, b) { return b.score - a.score || a.idx - b.idx; });
+    // If Tiana and Sophie tie on the same top voice and >=2 voices exist, give Sophie the second best
+    if (world === 'ghibli' && scored.length >= 2 && scored[0].score === scored[1].score) return scored[1].v;
+    return scored[0].v;
+  }
+  function syncSpeakingVisuals() {
+    document.documentElement.setAttribute('data-speaking', String(isSpeaking));
+    ['helper-portrait-toggle', 'step-action-char-avatar', 'complete-helper-img'].forEach(function (id) {
+      if (el[id]) el[id].classList.toggle('is-speaking', isSpeaking);
+    });
+    var compBtn = document.getElementById('companion-avatar-btn');
+    if (compBtn) compBtn.classList.toggle('is-speaking', isSpeaking);
+  }
   function stopSpeech() {
     if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
-    isSpeaking = false; updateReadButtonUI();
+    isSpeaking = false;
+    syncSpeakingVisuals();
+    updateReadButtonUI();
   }
   function updateReadButtonUI() {
+    var helperName = data && data.franchises ? tr(getFranchise().helper.name) : '';
+    var voiceOn = settings.readAloudDefault !== false;
     el['btn-read-aloud'].setAttribute('aria-pressed', String(isSpeaking));
     el['read-label'].textContent = isSpeaking ? ui('btnStopReading') : ui('btnReadAloud');
     el['read-icon'].textContent = isSpeaking ? '⏹' : '🔊';
     el['reading-status'].hidden = !isSpeaking;
-    el['intro-read-toggle'].setAttribute('aria-pressed', String(settings.readAloudDefault));
-    el['intro-read-label'].textContent = settings.readAloudDefault ? ui('btnReadAloud') + ' ✓' : ui('btnReadAloud');
+    el['intro-read-toggle'].setAttribute('aria-pressed', String(voiceOn));
+    el['intro-read-label'].textContent = voiceOn ? ex('voiceOn', { helper: helperName }) : ex('voiceOff', { helper: helperName });
+    if (el['btn-voice-toggle']) {
+      el['btn-voice-toggle'].setAttribute('aria-pressed', String(voiceOn));
+      el['btn-voice-toggle'].setAttribute('aria-label', voiceOn ? ex('voiceOn', { helper: helperName }) : ex('voiceOff', { helper: helperName }));
+      el['btn-voice-icon'].textContent = voiceOn ? '🔊' : '🔇';
+      el['btn-voice-label'].textContent = voiceOn ? ex('voiceShortOn', { helper: helperName }) : ex('voiceShortOff');
+    }
+    if (el['btn-step-action-listen']) {
+      el['btn-step-action-listen'].setAttribute('aria-pressed', String(isSpeaking));
+      el['step-action-listen-icon'].textContent = isSpeaking ? '⏹' : '🔊';
+      el['step-action-listen-label'].textContent = isSpeaking ? ex('stopBtn') : ex('listenBtn');
+    }
+    if (el['btn-complete-listen']) {
+      el['btn-complete-listen'].setAttribute('aria-label', isSpeaking ? ex('stopBtn') : ex('listenToHelper', { helper: helperName }));
+      el['btn-complete-listen'].setAttribute('aria-pressed', String(isSpeaking));
+      el['btn-complete-listen'].textContent = isSpeaking ? '⏹' : '🔊';
+    }
   }
-  function speakText(text) {
+  function speakText(text, world) {
+    if (!text) return;
     if (!('speechSynthesis' in window)) { showToast(ui('noSpeechSupport')); return; }
     stopSpeech();
+    var targetWorld = CHAR_VOICES[world] ? world : settings.franchise;
+    var profile = CHAR_VOICES[targetWorld] || CHAR_VOICES.disney;
     var utter = new SpeechSynthesisUtterance(text);
     var loc = settings.lang === 'ar' ? 'ar' : (settings.lang === 'fr' ? 'fr' : 'en');
     utter.lang = loc === 'ar' ? 'ar-SA' : (loc === 'fr' ? 'fr-FR' : 'en-US');
-    utter.rate = 0.92;
+    utter.rate = profile.rate;
+    utter.pitch = profile.pitch;
     try {
-      var m = window.speechSynthesis.getVoices().find(function (v) { return v.lang && v.lang.toLowerCase().indexOf(loc) === 0; });
+      var m = pickCharacterVoice(targetWorld, loc);
       if (m) utter.voice = m;
     } catch (e) {}
-    utter.onstart = function () { isSpeaking = true; updateReadButtonUI(); };
-    utter.onend = function () { isSpeaking = false; updateReadButtonUI(); };
-    utter.onerror = function () { isSpeaking = false; updateReadButtonUI(); };
-    isSpeaking = true; updateReadButtonUI();
+    utter.onstart = function () { isSpeaking = true; syncSpeakingVisuals(); updateReadButtonUI(); };
+    utter.onend = function () { isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI(); };
+    utter.onerror = function () { isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI(); };
+    isSpeaking = true; syncSpeakingVisuals(); updateReadButtonUI();
     window.speechSynthesis.speak(utter);
   }
 
@@ -1363,9 +1503,11 @@
       allergies: settings.allergies,
       favorites: settings.favorites,
       reducedMotion: !!settings.reducedMotion,
+      readAloudDefault: settings.readAloudDefault !== false,
       catalog: catalog,
       switchWorld: switchWorldWithWipe,
       speakText: speakText,
+      stopSpeech: stopSpeech,
       toggleFavorite: function (recipeId) {
         var idx = settings.favorites.indexOf(recipeId);
         var recipe = catalog.find(function (r) { return r.id === recipeId; });
@@ -1618,10 +1760,40 @@
     el['btn-hint'].addEventListener('click', triggerHint);
     el['btn-help'].addEventListener('click', function () { openDialog('modal-help', el['btn-help']); });
     el['help-hint-btn'].addEventListener('click', function () { closeAllDialogs(); triggerHint(); });
-    el['btn-read-aloud'].addEventListener('click', function () { if (isSpeaking) stopSpeech(); else speakText(el['helper-message'].textContent); });
+    el['btn-read-aloud'].addEventListener('click', function () { if (isSpeaking) stopSpeech(); else speakText(el['helper-message'].textContent, settings.franchise); });
+    if (el['btn-voice-toggle']) {
+      el['btn-voice-toggle'].addEventListener('click', function () {
+        settings.readAloudDefault = !(settings.readAloudDefault !== false);
+        saveSettings();
+        el['toggle-read-default'].checked = settings.readAloudDefault;
+        updateBulkButtons();
+        updateReadButtonUI();
+        if (settings.readAloudDefault) speakText(el['helper-message'].textContent, settings.franchise);
+        else stopSpeech();
+      });
+    }
+    if (el['btn-step-action-listen']) {
+      el['btn-step-action-listen'].addEventListener('click', function () {
+        if (isSpeaking) { stopSpeech(); return; }
+        var mgInstr = !el['step-action-game'].hidden && el['step-action-game'].querySelector('.mg-instruction');
+        var msg = mgInstr ? mgInstr.textContent : (el['step-action-heading'].textContent + '. ' + el['step-action-desc'].textContent);
+        speakText(msg, settings.franchise);
+      });
+    }
+    if (el['btn-complete-listen']) {
+      el['btn-complete-listen'].addEventListener('click', function () {
+        if (isSpeaking) { stopSpeech(); return; }
+        var f = getFranchise();
+        speakText(ui('completeTitle') + ' ' + tr(f.helper.completeMessage) + ' ' + tr(f.dish.origin), settings.franchise);
+      });
+    }
     el['intro-read-toggle'].addEventListener('click', function () {
-      settings.readAloudDefault = !settings.readAloudDefault; saveSettings(); updateReadButtonUI();
-      if (settings.readAloudDefault) speakText(el['intro-title'].textContent + '. ' + el['intro-helper'].textContent);
+      settings.readAloudDefault = !(settings.readAloudDefault !== false);
+      saveSettings();
+      el['toggle-read-default'].checked = settings.readAloudDefault;
+      updateBulkButtons();
+      updateReadButtonUI();
+      if (settings.readAloudDefault) speakText(el['intro-title'].textContent + '. ' + el['intro-helper'].textContent, settings.franchise);
       else stopSpeech();
     });
     el['btn-start'].addEventListener('click', function () {
