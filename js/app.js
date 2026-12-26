@@ -166,6 +166,7 @@
   var toastTimer = null;
   var siteToastTimer = null;
   var isSpeaking = false;
+  var currentAudio = null;
   var lastFocused = null;
   var bleedTimers = [];
   var suppressRouteSync = false;
@@ -1091,7 +1092,7 @@
       el['overlay-step-action'].hidden = false;
       doBtn.focus();
       if (settings.readAloudDefault !== false) {
-        speakText((tr(item.actionTitle) || tr(item.name)) + '. ' + (tr(item.helperPrompt) || tr(item.tip)), settings.franchise);
+        speakText(tr(item.helperPrompt) || tr(item.tip), settings.franchise, item.id + '-prompt');
       }
     }
     updateQuest(true);
@@ -1150,7 +1151,7 @@
     el['btn-cook-again'].focus();
     var f = getFranchise();
     if (settings.readAloudDefault !== false) {
-      speakText(ui('completeTitle') + ' ' + tr(f.helper.completeMessage), settings.franchise);
+      speakText(tr(f.helper.completeMessage), settings.franchise, 'complete');
     }
   }
 
@@ -1271,7 +1272,42 @@
     var compBtn = document.getElementById('companion-avatar-btn');
     if (compBtn) compBtn.classList.toggle('is-speaking', isSpeaking);
   }
+  function normalizeVoiceKey(text) {
+    return String(text || '').replace(/\s+/g, ' ').trim();
+  }
+  function findVoiceClip(text, world, loc, clipId) {
+    var clips = window.VOICE_CLIPS;
+    if (!clips) return null;
+    if (clipId) {
+      var direct = 'assets/audio/' + world + '/' + loc + '/' + clipId + '.mp3';
+      var vals = Object.values(clips);
+      if (vals.indexOf(direct) >= 0) return direct;
+    }
+    var key = world + '|' + loc + '|' + normalizeVoiceKey(text);
+    return clips[key] || null;
+  }
+  function speakWithWebSpeech(text, targetWorld, loc) {
+    if (!('speechSynthesis' in window)) { showToast(ui('noSpeechSupport')); return; }
+    var profile = CHAR_VOICES[targetWorld] || CHAR_VOICES.disney;
+    var utter = new SpeechSynthesisUtterance(text);
+    utter.lang = loc === 'ar' ? 'ar-SA' : (loc === 'fr' ? 'fr-FR' : 'en-US');
+    utter.rate = profile.rate;
+    utter.pitch = profile.pitch;
+    try {
+      var m = pickCharacterVoice(targetWorld, loc);
+      if (m) utter.voice = m;
+    } catch (e) {}
+    utter.onstart = function () { isSpeaking = true; syncSpeakingVisuals(); updateReadButtonUI(); };
+    utter.onend = function () { isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI(); };
+    utter.onerror = function () { isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI(); };
+    isSpeaking = true; syncSpeakingVisuals(); updateReadButtonUI();
+    window.speechSynthesis.speak(utter);
+  }
   function stopSpeech() {
+    if (currentAudio) {
+      try { currentAudio.pause(); currentAudio.currentTime = 0; } catch (e) {}
+      currentAudio = null;
+    }
     if ('speechSynthesis' in window) try { window.speechSynthesis.cancel(); } catch (e) {}
     isSpeaking = false;
     syncSpeakingVisuals();
@@ -1303,26 +1339,43 @@
       el['btn-complete-listen'].textContent = isSpeaking ? '⏹' : '🔊';
     }
   }
-  function speakText(text, world) {
+  function speakText(text, world, clipId) {
     if (!text) return;
-    if (!('speechSynthesis' in window)) { showToast(ui('noSpeechSupport')); return; }
     stopSpeech();
     var targetWorld = CHAR_VOICES[world] ? world : settings.franchise;
-    var profile = CHAR_VOICES[targetWorld] || CHAR_VOICES.disney;
-    var utter = new SpeechSynthesisUtterance(text);
     var loc = settings.lang === 'ar' ? 'ar' : (settings.lang === 'fr' ? 'fr' : 'en');
-    utter.lang = loc === 'ar' ? 'ar-SA' : (loc === 'fr' ? 'fr-FR' : 'en-US');
-    utter.rate = profile.rate;
-    utter.pitch = profile.pitch;
-    try {
-      var m = pickCharacterVoice(targetWorld, loc);
-      if (m) utter.voice = m;
-    } catch (e) {}
-    utter.onstart = function () { isSpeaking = true; syncSpeakingVisuals(); updateReadButtonUI(); };
-    utter.onend = function () { isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI(); };
-    utter.onerror = function () { isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI(); };
-    isSpeaking = true; syncSpeakingVisuals(); updateReadButtonUI();
-    window.speechSynthesis.speak(utter);
+    var clipUrl = findVoiceClip(text, targetWorld, loc, clipId);
+    if (clipUrl) {
+      var audio = new Audio(clipUrl);
+      currentAudio = audio;
+      isSpeaking = true; syncSpeakingVisuals(); updateReadButtonUI();
+      audio.onended = function () {
+        if (currentAudio !== audio) return;
+        currentAudio = null; isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI();
+      };
+      audio.onerror = function () {
+        if (currentAudio !== audio) return;
+        currentAudio = null; isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI();
+        speakWithWebSpeech(text, targetWorld, loc);
+      };
+      try {
+        var playPromise = audio.play();
+        if (playPromise && typeof playPromise.catch === 'function') {
+          playPromise.catch(function (err) {
+            if (currentAudio !== audio) return;
+            currentAudio = null; isSpeaking = false; syncSpeakingVisuals(); updateReadButtonUI();
+            if (!(err && err.name === 'NotAllowedError')) {
+              speakWithWebSpeech(text, targetWorld, loc);
+            }
+          });
+        }
+      } catch (e) {
+        currentAudio = null;
+        speakWithWebSpeech(text, targetWorld, loc);
+      }
+      return;
+    }
+    speakWithWebSpeech(text, targetWorld, loc);
   }
 
   /* ------------------------------------------------------------ dialogs */
@@ -1784,7 +1837,7 @@
       el['btn-complete-listen'].addEventListener('click', function () {
         if (isSpeaking) { stopSpeech(); return; }
         var f = getFranchise();
-        speakText(ui('completeTitle') + ' ' + tr(f.helper.completeMessage) + ' ' + tr(f.dish.origin), settings.franchise);
+        speakText(tr(f.helper.completeMessage), settings.franchise, 'complete');
       });
     }
     el['intro-read-toggle'].addEventListener('click', function () {
