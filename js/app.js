@@ -49,7 +49,15 @@
       allOnStatus: 'All {n} options selected', allOffStatus: 'All options unselected',
       appNav: 'App navigation', installApp: 'Add to Home Screen', installTitle: 'Put Once Upon a Dish on your Home Screen',
       installIOS: 'In Safari, tap the Share button <span aria-hidden="true">(□↑)</span>, then choose <strong>Add to Home Screen</strong>. The app will open full-screen, just like a real app.',
-      installOther: 'Open your browser menu <span aria-hidden="true">(⋮)</span> and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.'
+      installOther: 'Open your browser menu <span aria-hidden="true">(⋮)</span> and choose <strong>Install app</strong> or <strong>Add to Home screen</strong>.',
+      mainNav: 'Main navigation',
+      kitchenStageLabel: '360 degree interactive kitchen',
+      kitchenItemsLabel: 'Kitchen items',
+      kitchenWorldsLabel: 'Kitchen worlds',
+      helperAsideLabel: 'Cooking helper',
+      trayLabel: 'Ingredient tray',
+      cookingStepsLabel: 'Cooking steps',
+      closeBtn: 'Close'
     },
     fr: {
       worlds: 'Mondes', recipes: 'Recettes', kitchen: 'Cuisine à 360°', about: 'À propos', saved: 'Enregistrées', recipe: 'Recette',
@@ -73,7 +81,15 @@
       allOnStatus: 'Les {n} options sont sélectionnées', allOffStatus: 'Toutes les options sont désélectionnées',
       appNav: 'Navigation de l’app', installApp: 'Ajouter à l’écran d’accueil', installTitle: 'Mettre Il était un plat sur ton écran d’accueil',
       installIOS: 'Dans Safari, touche le bouton Partager <span aria-hidden="true">(□↑)</span>, puis choisis <strong>Sur l’écran d’accueil</strong>. L’app s’ouvrira en plein écran, comme une vraie app.',
-      installOther: 'Ouvre le menu du navigateur <span aria-hidden="true">(⋮)</span> et choisis <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.'
+      installOther: 'Ouvre le menu du navigateur <span aria-hidden="true">(⋮)</span> et choisis <strong>Installer l’application</strong> ou <strong>Ajouter à l’écran d’accueil</strong>.',
+      mainNav: 'Navigation principale',
+      kitchenStageLabel: 'Cuisine interactive à 360 degrés',
+      kitchenItemsLabel: 'Éléments de la cuisine',
+      kitchenWorldsLabel: 'Mondes de cuisine',
+      helperAsideLabel: 'Guide culinaire',
+      trayLabel: 'Plateau d’ingrédients',
+      cookingStepsLabel: 'Étapes de cuisson',
+      closeBtn: 'Fermer'
     },
     ar: {
       worlds: 'العوالم', recipes: 'الوصفات', kitchen: 'مطبخ ٣٦٠°', about: 'عن الموقع', saved: 'المحفوظة', recipe: 'وصفة',
@@ -97,7 +113,15 @@
       allOnStatus: 'تم تحديد كل الخيارات ({n})', allOffStatus: 'تم إلغاء تحديد كل الخيارات',
       appNav: 'تنقل التطبيق', installApp: 'أضِف إلى الشاشة الرئيسية', installTitle: 'ضع «كان يا ما كان طبق» على شاشتك الرئيسية',
       installIOS: 'في Safari، اضغط زر المشاركة <span aria-hidden="true">(□↑)</span>، ثم اختر <strong>إضافة إلى الشاشة الرئيسية</strong>. سيفتح التطبيق بملء الشاشة مثل أي تطبيق حقيقي.',
-      installOther: 'افتح قائمة المتصفح <span aria-hidden="true">(⋮)</span> واختر <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.'
+      installOther: 'افتح قائمة المتصفح <span aria-hidden="true">(⋮)</span> واختر <strong>تثبيت التطبيق</strong> أو <strong>إضافة إلى الشاشة الرئيسية</strong>.',
+      mainNav: 'التنقل الرئيسي',
+      kitchenStageLabel: 'مطبخ تفاعلي بزاوية ٣٦٠ درجة',
+      kitchenItemsLabel: 'عناصر المطبخ',
+      kitchenWorldsLabel: 'عوالم المطبخ',
+      helperAsideLabel: 'مساعد الطهي',
+      trayLabel: 'صينية المكوّنات',
+      cookingStepsLabel: 'خطوات الطهي',
+      closeBtn: 'إغلاق'
     }
   };
 
@@ -442,6 +466,14 @@
     el['tab-saved-label'].textContent = ex('saved');
     el['tab-about-label'].textContent = ex('about');
     el['tab-bar'].setAttribute('aria-label', ex('appNav'));
+    var navEl = document.getElementById('site-nav'); if (navEl) navEl.setAttribute('aria-label', ex('mainNav'));
+    el['kitchen-stage'].setAttribute('aria-label', ex('kitchenStageLabel'));
+    el['hotspot-layer'].setAttribute('aria-label', ex('kitchenItemsLabel'));
+    var fTabs = document.getElementById('franchise-tablist'); if (fTabs) fTabs.setAttribute('aria-label', ex('kitchenWorldsLabel'));
+    var hPanel = document.getElementById('helper-panel'); if (hPanel) hPanel.setAttribute('aria-label', ex('helperAsideLabel'));
+    var tPill = document.getElementById('tray-pill'); if (tPill) tPill.setAttribute('aria-label', ex('trayLabel'));
+    el['ingredient-tray'].setAttribute('aria-label', ex('cookingStepsLabel'));
+    document.querySelectorAll('.close-btn').forEach(function (b) { b.setAttribute('aria-label', ex('closeBtn')); });
     el['btn-install-label'].textContent = ex('installApp');
     el['settings-menu-label'].textContent = ui('menuLabel');
     el['popover-lang-label'].textContent = ui('langLabel');
@@ -556,7 +588,7 @@
     el['dish-name'].textContent = dishName;
     el['intro-dish-img'].src = recipe ? 'assets/recipe-photos/' + recipe.id + '.webp' : f.dish.image;
     el['intro-dish-img'].alt = dishName;
-    el['intro-franchise'].textContent = tr(f.name) + (recipe ? ' · ' + recipe.source : '');
+    el['intro-franchise'].textContent = tr(f.name) + (recipe ? ' · ' + tr(recipe.source) : '');
     el['intro-title'].textContent = dishName;
     el['intro-helper'].textContent = ui('introHelperLine', { helper: helperName });
 
@@ -592,8 +624,8 @@
     el['origin-img'].src = f.dish.originImage || f.dish.image;
     el['origin-img'].alt = dishName;
     el['origin-franchise-eyebrow'].textContent = tr(f.name) + ' · ' + dishName;
-    el['origin-source'].textContent = recipe ? recipe.source + (recipe.story ? ' — ' + recipe.story.where : '') : '';
-    el['origin-source'].lang = 'en';
+    el['origin-source'].textContent = recipe ? tr(recipe.source) + (recipe.story ? ' — ' + tr(recipe.story.where) : '') : '';
+    el['origin-source'].removeAttribute('lang');
     el['origin-text'].textContent = tr(f.dish.origin);
     el['origin-recipe-link'].href = '#recipe/' + (f.dish.recipeId || 'tiana-beignets');
   }

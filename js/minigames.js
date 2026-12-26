@@ -54,6 +54,8 @@
       sugarBtn: 'Shake sugar',
       sugarProgress: 'Sugar: {n} of 4 shakes',
       fryDone: 'Sweet, snowy beignets — magnifique!',
+      pourSack: 'FLOUR',
+      pourLine: '1 cup ➜',
       great: 'You did it!'
     },
     fr: {
@@ -97,6 +99,8 @@
       sugarBtn: 'Saupoudrer',
       sugarProgress: 'Sucre : {n} sur 4',
       fryDone: 'Des beignets tout enneigés — magnifique !',
+      pourSack: 'FARINE',
+      pourLine: '1 tasse ➜',
       great: 'Bravo !'
     },
     ar: {
@@ -140,6 +144,8 @@
       sugarBtn: 'رشّ السكر',
       sugarProgress: 'السكر: {n} من ٤',
       fryDone: 'بينيه مغطى بالسكر كالثلج — رائع!',
+      pourSack: 'دقيق',
+      pourLine: '١ كوب ➜',
       great: 'أحسنت!'
     }
   };
@@ -206,7 +212,7 @@
         '<g class="mg-sack" id="pour-sack">' +
           '<path d="M250 18 q40 -8 72 10 l10 70 q-40 22 -92 4 z" fill="#f3e6c8" stroke="#a5814b" stroke-width="4"/>' +
           '<path d="M262 28 q28 -6 52 6" stroke="#c9a86a" stroke-width="3" fill="none"/>' +
-          '<text x="286" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#8a6a35" font-family="Fraunces, Georgia, serif">FLOUR</text>' +
+          '<text x="286" y="70" text-anchor="middle" font-size="18" font-weight="700" fill="#8a6a35" font-family="Fraunces, Georgia, serif">' + t(o.lang, 'pourSack') + '</text>' +
         '</g>' +
         '<g id="pour-stream" opacity="0">' +
           '<path d="M246 96 C 226 120, 214 140, 206 168" stroke="#e9dcc0" stroke-width="12" stroke-linecap="round" fill="none"/>' +
@@ -219,7 +225,7 @@
           '<rect x="130" y="' + (228 - 118 * ZONE_HI / 100) + '" width="150" height="' + (118 * (ZONE_HI - ZONE_LO) / 100) + '" fill="rgba(240,194,89,0.28)"/>' +
         '</g>' +
         '<line x1="140" x2="270" y1="' + (228 - 118 * 75 / 100) + '" y2="' + (228 - 118 * 75 / 100) + '" stroke="#d4a346" stroke-width="3" stroke-dasharray="8 6"/>' +
-        '<text x="134" y="' + (232 - 118 * 75 / 100) + '" text-anchor="end" font-size="14" font-weight="800" fill="#a8771c">1 cup ➜</text>' +
+        '<text x="134" y="' + (232 - 118 * 75 / 100) + '" text-anchor="end" font-size="14" font-weight="800" fill="#a8771c">' + t(o.lang, 'pourLine') + '</text>' +
         '<path d="M140 110 L270 110 L256 228 L154 228 Z" fill="none" stroke="#5a6b86" stroke-width="5" stroke-linejoin="round"/>' +
         '<path d="M270 130 q30 6 26 34 q-4 22 -32 22" fill="none" stroke="#5a6b86" stroke-width="5"/>' +
       '</svg>';

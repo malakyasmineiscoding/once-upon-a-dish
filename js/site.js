@@ -182,7 +182,8 @@
     switchHint: { en: 'Pick a world and its painting becomes the background of the whole site.', fr: 'Choisis un monde : son tableau devient le décor de tout le site.', ar: 'اختر عالمًا وستصبح لوحته خلفية الموقع بالكامل.' },
     storyTitle: { en: 'The scene in the story', fr: 'La scène dans l’histoire', ar: 'المشهد في القصة' },
     lookFor: { en: 'Look for', fr: 'À repérer', ar: 'انتبه إلى' },
-    storyNote: { en: 'Scene notes are written in English.', fr: 'Les notes de scène sont en anglais.', ar: 'ملاحظات المشهد مكتوبة بالإنجليزية.' },
+    recipeWorldsNav: { en: 'Recipe worlds', fr: 'Mondes de recettes', ar: 'عوالم الوصفات' },
+    filterRecipesLabel: { en: 'Filter recipes', fr: 'Filtrer les recettes', ar: 'تصفية الوصفات' },
     savedEyebrow: { en: 'Your recipe box', fr: 'Ta boîte à recettes', ar: 'صندوق وصفاتك' },
     savedTitle: { en: 'Saved recipes', fr: 'Recettes enregistrées', ar: 'الوصفات المحفوظة' },
     savedCopy: { en: 'Every recipe you tap ♥ on lands here, from every world.', fr: 'Chaque recette marquée d’un ♥ arrive ici, de tous les mondes.', ar: 'كل وصفة تضغط على ♥ فيها تُحفظ هنا، من كل العوالم.' },
@@ -265,52 +266,57 @@
 
   // Automatic ingredient substitution rules driven by persistent preferences
   var SUB_RULES = [
-    { match: /\b(shortening)\b/i, prefs: ['halal'], re: /vegetable shortening/i, text: '100% vegetable shortening (halal, no lard)', keyword: 'shortening' },
-    { match: /\b(bacon)\b/i, prefs: ['vegan', 'vegetarian'], text: 'Smoky maple-glazed mushroom or plant-based bacon strips', keyword: 'bacon' },
-    { match: /\b(bacon)\b/i, prefs: ['halal'], text: 'Halal-certified beef or turkey bacon strips', keyword: 'bacon' },
-    { match: /\b(ham)\b/i, prefs: ['vegan', 'vegetarian'], text: 'Smoky tofu or plant-based deli slices', keyword: 'ham' },
-    { match: /\b(ham)\b/i, prefs: ['halal'], text: 'Halal-certified chicken or turkey ham', keyword: 'ham' },
-    { match: /\b(sausage|chicken)\b/i, prefs: ['vegan', 'vegetarian'], text: 'Plant-based protein strips or seasoned chickpeas', keyword: 'sausage' },
-    { match: /\b(sausage|chicken)\b/i, prefs: ['halal'], text: 'Halal-certified beef sausage or chicken', keyword: 'sausage' },
-    { match: /\b(herring|tuna|salmon)\b/i, prefs: ['vegan', 'vegetarian'], text: 'Flaked white beans or seasoned chickpeas', keyword: 'herring' },
-    { match: /\b(honey)\b/i, prefs: ['vegan'], text: 'Pure maple syrup or agave nectar (vegan)', keyword: 'honey' },
-    { match: /\b(cream)\b/i, prefs: ['dairy', 'vegan'], text: 'Oat cream (dairy-free alternative)', keyword: 'cream' },
-    { match: /\b(cold milk|milk)\b/i, prefs: ['dairy', 'vegan'], text: 'Oat or soy milk (dairy-free alternative)', keyword: 'milk' },
-    { match: /\b(butter)\b/i, prefs: ['dairy', 'vegan'], text: 'Olive oil or plant-based butter (dairy-free alternative)', keyword: 'butter' },
-    { match: /\b(mozzarella|cheese)\b/i, prefs: ['dairy', 'vegan'], text: 'Dairy-free plant cheese (alternative)', keyword: 'cheese' },
-    { match: /\b(mozzarella|cheese)\b/i, prefs: ['halal'], text: 'Cheese made with non-animal / microbial rennet (halal)', keyword: 'cheese' },
-    { match: /\b(ice cream)\b/i, prefs: ['dairy', 'vegan'], text: 'Dairy-free plant-based ice cream (gelatin-free)', keyword: 'ice cream' },
-    { match: /\b(ice cream)\b/i, prefs: ['halal'], text: 'Gelatin-free, halal-certified ice cream', keyword: 'ice cream' },
-    { match: /\b(whipped topping)\b/i, prefs: ['dairy', 'vegan'], text: 'Coconut or oat whipped topping (dairy-free)', keyword: 'whipped topping' },
-    { match: /\b(pudding mix)\b/i, prefs: ['dairy', 'vegan'], text: 'Plant-based dairy-free pudding mix', keyword: 'pudding' },
-    { match: /\b(mayonnaise)\b/i, prefs: ['eggs', 'vegan'], text: 'Egg-free plant mayonnaise', keyword: 'mayonnaise' },
-    { match: /\b(egg yolk|eggs|egg)\b/i, prefs: ['eggs', 'vegan'], text: 'Flax egg replacer (1 tbsp flax + 3 tbsp water per egg)', keyword: 'egg' },
-    { match: /\b(vanilla)\b/i, prefs: ['halal'], text: 'Alcohol-free halal vanilla extract', keyword: 'vanilla' },
-    { match: /\b(ramen)\b/i, prefs: ['gluten'], text: 'Gluten-free rice noodles with tamari broth', keyword: 'noodles' },
-    { match: /\b(ramen|stock)\b/i, prefs: ['halal'], text: 'Halal-certified or vegetable stock / noodles', keyword: 'stock' },
-    { match: /\b(puff pastry)\b/i, prefs: ['gluten'], text: 'Gluten-free puff pastry', keyword: 'pastry' },
-    { match: /\b(sandwich cookies|sugar cookies|cookies)\b/i, prefs: ['gluten'], text: 'Gluten-free cookies (alternative)', keyword: 'cookies' },
-    { match: /\b(bread)\b/i, prefs: ['gluten'], text: 'Gluten-free bread', keyword: 'bread' },
-    { match: /\b(flour)\b/i, prefs: ['gluten'], notRe: /corn flour/i, text: 'Gluten-free 1:1 baking flour', keyword: 'flour' },
-    { match: /\b(oil for frying|frying oil|oil)\b/i, prefs: ['nuts'], notRe: /olive oil/i, text: 'Sunflower or canola oil (nut-free)', keyword: 'oil' }
+    { match: /\b(shortening)\b/i, prefs: ['halal'], re: /vegetable shortening/i, text: { en: '100% vegetable shortening (halal, no lard)', fr: 'Matière grasse 100 % végétale (halal, sans saindoux)', ar: 'سمن نباتي ١٠٠٪ (حلال، بدون دهن خنزير)' }, keyword: 'shortening' },
+    { match: /\b(bacon)\b/i, prefs: ['vegan', 'vegetarian'], text: { en: 'Smoky maple-glazed mushroom or plant-based bacon strips', fr: 'Lamelles de champignons fumés à l’érable ou bacon végétal', ar: 'شرائح فطر مدخّن بالقيقب أو شرائح نباتية بديلة' }, keyword: 'bacon' },
+    { match: /\b(bacon)\b/i, prefs: ['halal'], text: { en: 'Halal-certified beef or turkey bacon strips', fr: 'Tranches de bacon de bœuf ou de dinde certifié halal', ar: 'شرائح لحم بقري أو ديك رومي مقدد معتمد حلال' }, keyword: 'bacon' },
+    { match: /\b(ham)\b/i, prefs: ['vegan', 'vegetarian'], text: { en: 'Smoky tofu or plant-based deli slices', fr: 'Tranches de tofu fumé ou charcuterie végétale', ar: 'شرائح توفو مدخّن أو شرائح نباتية' }, keyword: 'ham' },
+    { match: /\b(ham)\b/i, prefs: ['halal'], text: { en: 'Halal-certified chicken or turkey ham', fr: 'Jambon de poulet ou de dinde certifié halal', ar: 'شرائح دجاج أو ديك رومي مدخّن حلال' }, keyword: 'ham' },
+    { match: /\b(sausage|chicken)\b/i, prefs: ['vegan', 'vegetarian'], text: { en: 'Plant-based protein strips or seasoned chickpeas', fr: 'Lanières végétales protéinées ou pois chiches assaisonnés', ar: 'شرائح بروتين نباتي أو حمّص متبّل' }, keyword: 'sausage' },
+    { match: /\b(sausage|chicken)\b/i, prefs: ['halal'], text: { en: 'Halal-certified beef sausage or chicken', fr: 'Saucisse de bœuf ou poulet certifié halal', ar: 'نقانق لحم بقري أو دجاج معتمد حلال' }, keyword: 'sausage' },
+    { match: /\b(herring|tuna|salmon)\b/i, prefs: ['vegan', 'vegetarian'], text: { en: 'Flaked white beans or seasoned chickpeas', fr: 'Haricots blancs écrasés ou pois chiches assaisonnés', ar: 'فاصوليا بيضاء مهروسة أو حمّص متبّل' }, keyword: 'herring' },
+    { match: /\b(honey)\b/i, prefs: ['vegan'], text: { en: 'Pure maple syrup or agave nectar (vegan)', fr: 'Sirop d’érable pur ou sirop d’agave (végétalien)', ar: 'شراب القيقب النقي أو رحيق الأغاف (نباتي صرف)' }, keyword: 'honey' },
+    { match: /\b(cream)\b/i, prefs: ['dairy', 'vegan'], text: { en: 'Oat cream (dairy-free alternative)', fr: 'Crème d’avoine (alternative sans produits laitiers)', ar: 'كريمة الشوفان (بديل خالٍ من الألبان)' }, keyword: 'cream' },
+    { match: /\b(cold milk|milk)\b/i, prefs: ['dairy', 'vegan'], text: { en: 'Oat or soy milk (dairy-free alternative)', fr: 'Lait d’avoine ou de soja (sans produits laitiers)', ar: 'حليب الشوفان أو الصويا (بديل خالٍ من الألبان)' }, keyword: 'milk' },
+    { match: /\b(butter)\b/i, prefs: ['dairy', 'vegan'], text: { en: 'Olive oil or plant-based butter (dairy-free alternative)', fr: 'Huile d’olive ou beurre végétal (sans produits laitiers)', ar: 'زيت زيتون أو زبدة نباتية (بديل خالٍ من الألبان)' }, keyword: 'butter' },
+    { match: /\b(mozzarella|cheese)\b/i, prefs: ['dairy', 'vegan'], text: { en: 'Dairy-free plant cheese (alternative)', fr: 'Fromage végétal sans produits laitiers', ar: 'جبن نباتي خالٍ من الألبان' }, keyword: 'cheese' },
+    { match: /\b(mozzarella|cheese)\b/i, prefs: ['halal'], text: { en: 'Cheese made with non-animal / microbial rennet (halal)', fr: 'Fromage sans présure animale (halal)', ar: 'جبن مصنوع بمنفحة غير حيوانية (حلال)' }, keyword: 'cheese' },
+    { match: /\b(ice cream)\b/i, prefs: ['dairy', 'vegan'], text: { en: 'Dairy-free plant-based ice cream (gelatin-free)', fr: 'Glace végétale sans produits laitiers ni gélatine', ar: 'آيس كريم نباتي خالٍ من الألبان والجيلاتين' }, keyword: 'ice cream' },
+    { match: /\b(ice cream)\b/i, prefs: ['halal'], text: { en: 'Gelatin-free, halal-certified ice cream', fr: 'Glace certifiée halal et sans gélatine', ar: 'آيس كريم معتمد حلال وخالٍ من الجيلاتين' }, keyword: 'ice cream' },
+    { match: /\b(whipped topping)\b/i, prefs: ['dairy', 'vegan'], text: { en: 'Coconut or oat whipped topping (dairy-free)', fr: 'Crème fouettée coco ou avoine (sans produits laitiers)', ar: 'كريمة مخفوقة بجوز الهند أو الشوفان (خالية من الألبان)' }, keyword: 'whipped topping' },
+    { match: /\b(pudding mix)\b/i, prefs: ['dairy', 'vegan'], text: { en: 'Plant-based dairy-free pudding mix', fr: 'Préparation pour crème dessert végétale', ar: 'خليط بودينغ نباتي خالٍ من الألبان' }, keyword: 'pudding' },
+    { match: /\b(mayonnaise)\b/i, prefs: ['eggs', 'vegan'], text: { en: 'Egg-free plant mayonnaise', fr: 'Mayonnaise végétale sans œuf', ar: 'مايونيز نباتي خالٍ من البيض' }, keyword: 'mayonnaise' },
+    { match: /\b(egg yolk|eggs|egg)\b/i, prefs: ['eggs', 'vegan'], text: { en: 'Flax egg replacer (1 tbsp flax + 3 tbsp water per egg)', fr: 'Substitut d’œuf au lin (1 c. à soupe de lin + 3 c. à soupe d’eau)', ar: 'بديل بيضة ببذور الكتان (ملعقة كبيرة كتان + ٣ ملاعق ماء لكل بيضة)' }, keyword: 'egg' },
+    { match: /\b(vanilla)\b/i, prefs: ['halal'], text: { en: 'Alcohol-free halal vanilla extract', fr: 'Extrait de vanille halal sans alcool', ar: 'خلاصة فانيليا حلال خالية من الكحول' }, keyword: 'vanilla' },
+    { match: /\b(ramen)\b/i, prefs: ['gluten'], text: { en: 'Gluten-free rice noodles with tamari broth', fr: 'Nouilles de riz sans gluten avec bouillon tamari', ar: 'نودلز أرز خالية من الغلوتين مع مرق تماري' }, keyword: 'noodles' },
+    { match: /\b(ramen|stock)\b/i, prefs: ['halal'], text: { en: 'Halal-certified or vegetable stock / noodles', fr: 'Bouillon ou nouilles de légumes / certifiés halal', ar: 'مرق أو نودلز خضار أو معتمد حلال' }, keyword: 'stock' },
+    { match: /\b(puff pastry)\b/i, prefs: ['gluten'], text: { en: 'Gluten-free puff pastry', fr: 'Pâte feuilletée sans gluten', ar: 'عجينة باف باستري خالية من الغلوتين' }, keyword: 'pastry' },
+    { match: /\b(sandwich cookies|sugar cookies|cookies)\b/i, prefs: ['gluten'], text: { en: 'Gluten-free cookies (alternative)', fr: 'Biscuits sans gluten (alternative)', ar: 'بسكويت خالٍ من الغلوتين (بديل)' }, keyword: 'cookies' },
+    { match: /\b(bread)\b/i, prefs: ['gluten'], text: { en: 'Gluten-free bread', fr: 'Pain sans gluten', ar: 'خبز خالٍ من الغلوتين' }, keyword: 'bread' },
+    { match: /\b(flour)\b/i, prefs: ['gluten'], notRe: /corn flour/i, text: { en: 'Gluten-free 1:1 baking flour', fr: 'Farine pâtissière sans gluten 1:1', ar: 'دقيق خبز خالٍ من الغلوتين (١:١)' }, keyword: 'flour' },
+    { match: /\b(oil for frying|frying oil|oil)\b/i, prefs: ['nuts'], notRe: /olive oil/i, text: { en: 'Sunflower or canola oil (nut-free)', fr: 'Huile de tournesol ou de colza (sans fruits à coque)', ar: 'زيت دوار الشمس أو الكانولا (خالٍ من المكسرات)' }, keyword: 'oil' }
   ];
 
-  function tr(obj, lang) { return (obj && (obj[lang] || obj.en)) || ''; }
+  function enText(obj) { return typeof obj === 'string' ? obj : ((obj && obj.en) || ''); }
+  function tr(obj, lang) {
+    if (!obj) return '';
+    return typeof obj === 'string' ? obj : (obj[lang] || obj.en || '');
+  }
   function escapeHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
   function worldOf(recipe) { return recipe.world === 'Disney' ? 'disney' : (recipe.world === 'Ghibli' ? 'ghibli' : 'cartoon'); }
-  function isOptional(itemText) { return /^Optional\b/i.test(itemText || ''); }
+  function isOptional(itemText) { return /^Optional\b/i.test(enText(itemText)); }
 
   function adaptIngredient(ing, prefs, lang) {
-    var original = ing.item || '';
-    if (!prefs || !prefs.length) return { adapted: false, text: original, original: original, reasons: [], keyword: '' };
+    var enOriginal = enText(ing.item);
+    var displayOriginal = tr(ing.item, lang);
+    if (!prefs || !prefs.length) return { adapted: false, text: displayOriginal, original: displayOriginal, reasons: [], keyword: '' };
     var reasons = [];
     var chosen = null;
     var keyword = '';
 
     for (var i = 0; i < SUB_RULES.length; i++) {
       var rule = SUB_RULES[i];
-      if (!rule.match.test(original)) continue;
-      if (rule.notRe && rule.notRe.test(original)) continue;
+      if (!rule.match.test(enOriginal)) continue;
+      if (rule.notRe && rule.notRe.test(enOriginal)) continue;
       var matchedPrefs = rule.prefs.filter(function (p) { return prefs.indexOf(p) >= 0; });
       if (matchedPrefs.length) {
         if (!chosen) { chosen = rule.text; keyword = rule.keyword; }
@@ -321,8 +327,8 @@
       }
     }
 
-    if (!chosen) return { adapted: false, text: original, original: original, reasons: [], keyword: '' };
-    return { adapted: true, text: chosen, original: original, reasons: reasons, keyword: keyword };
+    if (!chosen) return { adapted: false, text: displayOriginal, original: displayOriginal, reasons: [], keyword: '' };
+    return { adapted: true, text: tr(chosen, lang), original: displayOriginal, reasons: reasons, keyword: keyword };
   }
 
   function baseAllergens(recipe) {
@@ -610,9 +616,9 @@
         '</div>' +
         '<div class="tasting-body">' +
           '<h3 class="tasting-title">' + escapeHtml(r.title[lang] || r.title.en) + '</h3>' +
-          '<p class="tasting-src"><bdi lang="en">' + escapeHtml(r.source) + '</bdi></p>' +
-          (r.story ? '<p class="scene-chip" lang="en"><span aria-hidden="true">🎬</span> <bdi>' + escapeHtml(r.story.moment) + '</bdi></p>' : '') +
-          '<div class="tasting-facts"><span>◷ <bdi lang="en">' + escapeHtml(r.time) + '</bdi></span><span>◇ ' + escapeHtml(tr(DIFF_MAP[r.difficulty], lang)) + '</span></div>' +
+          '<p class="tasting-src"><bdi>' + escapeHtml(tr(r.source, lang)) + '</bdi></p>' +
+          (r.story ? '<p class="scene-chip"><span aria-hidden="true">🎬</span> <bdi>' + escapeHtml(tr(r.story.moment, lang)) + '</bdi></p>' : '') +
+          '<div class="tasting-facts"><span>◷ <bdi>' + escapeHtml(tr(r.time, lang)) + '</bdi></span><span>◇ ' + escapeHtml(tr(DIFF_MAP[r.difficulty], lang)) + '</span></div>' +
           '<div class="tag-row">' + badges + '</div>' +
           '<a href="#recipe/' + r.id + '" class="tasting-cta">' + escapeHtml(tr(SITE_TEXT.viewRecipe, lang)) + ' <span aria-hidden="true" class="dir-arrow">→</span></a>' +
         '</div>' +
@@ -729,10 +735,10 @@
           favButtonHtml(r.id, isFav, lang) +
         '</div>' +
         '<h3 class="recipe-card-title">' + escapeHtml(r.title[lang] || r.title.en) + '</h3>' +
-        '<p class="recipe-card-src">' + escapeHtml(tr(SITE_TEXT.from, lang)) + ' <bdi lang="en">' + escapeHtml(r.source) + '</bdi></p>' +
-        (r.story ? '<p class="scene-chip" lang="en"><span aria-hidden="true">🎬</span> <bdi>' + escapeHtml(r.story.moment) + '</bdi></p>' : '') +
-        '<ul class="recipe-facts"><li>◷ <strong>' + escapeHtml(tr(SITE_TEXT.time, lang)) + ':</strong> <bdi lang="en">' + escapeHtml(r.time) + '</bdi></li>' +
-        '<li>◎ <strong>' + escapeHtml(tr(SITE_TEXT.servings, lang)) + ':</strong> <bdi lang="en">' + escapeHtml(r.servings) + '</bdi></li>' +
+        '<p class="recipe-card-src">' + escapeHtml(tr(SITE_TEXT.from, lang)) + ' <bdi>' + escapeHtml(tr(r.source, lang)) + '</bdi></p>' +
+        (r.story ? '<p class="scene-chip"><span aria-hidden="true">🎬</span> <bdi>' + escapeHtml(tr(r.story.moment, lang)) + '</bdi></p>' : '') +
+        '<ul class="recipe-facts"><li>◷ <strong>' + escapeHtml(tr(SITE_TEXT.time, lang)) + ':</strong> <bdi>' + escapeHtml(tr(r.time, lang)) + '</bdi></li>' +
+        '<li>◎ <strong>' + escapeHtml(tr(SITE_TEXT.servings, lang)) + ':</strong> <bdi>' + escapeHtml(tr(r.servings, lang)) + '</bdi></li>' +
         '<li>◇ <strong>' + escapeHtml(tr(SITE_TEXT.difficulty, lang)) + ':</strong> ' + escapeHtml(tr(DIFF_MAP[r.difficulty], lang)) + '</li></ul>' +
         '<div class="tag-row">' + badges + '</div>' +
         '<a href="#recipe/' + r.id + '" class="cat-primary cat-primary-' + selected + '">' + escapeHtml(tr(SITE_TEXT.viewRecipe, lang)) + '</a></article>';
@@ -741,14 +747,14 @@
     return '<div class="figma-wrap catalog-wrap">' +
       '<header class="catalog-header glass-panel"><p class="catalog-eyebrow">' + escapeHtml(tr(SITE_TEXT.bookEyebrow, lang)) + '</p>' +
       '<h1 class="catalog-title" id="page-heading" tabindex="-1">' + escapeHtml(tr(SITE_TEXT.bookTitle, lang)) + '</h1><p class="figma-copy">' + escapeHtml(tr(SITE_TEXT.bookCopy, lang)) + '</p>' +
-      '<nav class="cat-tabs" aria-label="Recipe worlds">' + tabs + '<button type="button" class="cat-tab" id="recipes-allergy-btn">' + escapeHtml(tr(SITE_TEXT.allergyBtn, lang)) + '</button></nav></header>' +
+      '<nav class="cat-tabs" aria-label="' + escapeHtml(tr(SITE_TEXT.recipeWorldsNav, lang)) + '">' + tabs + '<button type="button" class="cat-tab" id="recipes-allergy-btn">' + escapeHtml(tr(SITE_TEXT.allergyBtn, lang)) + '</button></nav></header>' +
       '<section class="catalog-shelf catalog-shelf-' + selected + '">' +
         (selected === 'cartoon' ? '<div class="cn-checker cn-checker-top" aria-hidden="true"></div>' : '') +
         '<div class="catalog-shelf-inner"><div class="shelf-head">' +
           '<img src="' + w.worldPhoto + '" alt="" class="shelf-world-thumb" style="object-position:' + w.worldPhotoPos + '" />' +
           '<img src="' + w.portrait + '" alt="' + escapeHtml(tr(w.helper, lang)) + '" class="shelf-helper-avatar" style="object-position:' + w.portraitPos + '" />' +
           '<h2>' + escapeHtml(tr(w.name, lang)) + '</h2><span class="shelf-count">' + list.length + ' ' + escapeHtml(tr(SITE_TEXT.recipesCount, lang)) + '</span></div>' +
-          '<div class="recipe-filter-bar" role="group" aria-label="Filter recipes">' + filterChips + '</div>' +
+          '<div class="recipe-filter-bar" role="group" aria-label="' + escapeHtml(tr(SITE_TEXT.filterRecipesLabel, lang)) + '">' + filterChips + '</div>' +
           '<div class="recipe-grid">' + cards + '</div>' +
           '<p class="recipe-filter-empty" id="recipe-filter-empty" hidden>' + escapeHtml(tr(SITE_TEXT.noFilterMatch, lang)) + '</p>' +
         '</div></section></div>';
@@ -790,20 +796,20 @@
         return '<li><label class="ing-check is-adapted">' +
           '<span class="ing-check-main"><input type="checkbox" class="ing-cb" data-idx="' + i + '" />' +
             '<span class="ing-adapted-stack"><strong>' + escapeHtml(a.text) + '</strong>' +
-              '<small class="ing-replaces">' + escapeHtml(tr(SITE_TEXT.replacesLabel, lang)) + ': <bdi lang="en">' + escapeHtml(a.original) + '</bdi></small>' +
+              '<small class="ing-replaces">' + escapeHtml(tr(SITE_TEXT.replacesLabel, lang)) + ': <bdi>' + escapeHtml(a.original) + '</bdi></small>' +
             '</span></span>' +
           '<span class="cat-tag cat-swap"><span aria-hidden="true">⇄</span> ' + escapeHtml(tr(SITE_TEXT.adaptedFor, lang) + ' ' + a.reasons.join(' / ')) + '</span>' +
         '</label></li>';
       }
       var tags = (ing.allergens || []).map(function (k) { return allergenBadge(k, lang, !!flagged[k]); }).join('');
       return '<li><label class="ing-check">' +
-        '<span class="ing-check-main"><input type="checkbox" class="ing-cb" data-idx="' + i + '" /> <bdi lang="en">' + escapeHtml(ing.item) + '</bdi></span>' +
+        '<span class="ing-check-main"><input type="checkbox" class="ing-cb" data-idx="' + i + '" /> <bdi>' + escapeHtml(tr(ing.item, lang)) + '</bdi></span>' +
         (tags ? '<span class="tag-row">' + tags + '</span>' : '') + '</label></li>';
     }).join('');
 
     var stepsHtml = recipe.steps.map(function (s, i) {
       var matchedSwaps = activeSwaps.filter(function (sw) {
-        return sw.adapt.keyword && new RegExp('\\b' + sw.adapt.keyword, 'i').test(s.text);
+        return sw.adapt.keyword && new RegExp('\\b' + sw.adapt.keyword, 'i').test(enText(s.text));
       });
       var swapNotes = matchedSwaps.map(function (sw) {
         return '<div class="step-swap-note"><span aria-hidden="true">⇄</span> ' + escapeHtml(tr(SITE_TEXT.usingAltStep, lang)) + ' <strong>' + escapeHtml(sw.adapt.text) + '</strong></div>';
@@ -811,14 +817,14 @@
       return '<li class="step-card' + (s.adultOnly ? ' is-adult' : '') + '">' +
         '<span class="step-num" aria-hidden="true">' + (i + 1) + '</span>' +
         '<div>' + (s.adultOnly ? '<span class="cat-tag cat-caution"><span aria-hidden="true">⚠</span> ' + escapeHtml(tr(SITE_TEXT.adult, lang)) + '</span>' : '') +
-        '<p lang="en"><bdi>' + escapeHtml(s.text) + '</bdi></p>' + swapNotes + '</div></li>';
+        '<p><bdi>' + escapeHtml(tr(s.text, lang)) + '</bdi></p>' + swapNotes + '</div></li>';
     }).join('');
 
     var allergenHtml = present.length
       ? present.map(function (k) { return allergenBadge(k, lang, !!flagged[k]); }).join('')
       : '<span>' + escapeHtml(tr(SITE_TEXT.noneListed, lang)) + '</span>';
     var mayHtml = recipe.mayContain && recipe.mayContain.length
-      ? '<ul class="detail-list" lang="en">' + recipe.mayContain.map(function (m) { return '<li><bdi>' + escapeHtml(m) + '</bdi></li>'; }).join('') + '</ul>'
+      ? '<ul class="detail-list">' + recipe.mayContain.map(function (m) { return '<li><bdi>' + escapeHtml(tr(m, lang)) + '</bdi></li>'; }).join('') + '</ul>'
       : '<p>' + escapeHtml(tr(SITE_TEXT.noChecks, lang)) + '</p>';
 
     return '<article class="figma-wrap detail-wrap glass-panel">' +
@@ -829,10 +835,10 @@
         '<div>' +
           (wantHalal ? '<span class="cat-tag cat-ok"><span aria-hidden="true">☪️</span> ' + escapeHtml(tr(SITE_TEXT.halal, lang)) + '</span>' : '') +
           '<h1 class="detail-title" id="page-heading" tabindex="-1">' + escapeHtml(recipe.title[lang] || recipe.title.en) + '</h1>' +
-          '<p class="recipe-card-src">' + escapeHtml(tr(SITE_TEXT.from, lang)) + ' <bdi lang="en">' + escapeHtml(recipe.source) + '</bdi></p>' +
-          (recipe.story ? '' : '<p class="figma-copy"><bdi lang="en">' + escapeHtml(recipe.scene) + '</bdi></p>') +
-          '<ul class="recipe-facts"><li>◷ <strong>' + escapeHtml(tr(SITE_TEXT.time, lang)) + ':</strong> <bdi lang="en">' + escapeHtml(recipe.time) + '</bdi></li>' +
-          '<li>◎ <strong>' + escapeHtml(tr(SITE_TEXT.servings, lang)) + ':</strong> <bdi lang="en">' + escapeHtml(recipe.servings) + '</bdi></li>' +
+          '<p class="recipe-card-src">' + escapeHtml(tr(SITE_TEXT.from, lang)) + ' <bdi>' + escapeHtml(tr(recipe.source, lang)) + '</bdi></p>' +
+          (recipe.story ? '' : '<p class="figma-copy"><bdi>' + escapeHtml(tr(recipe.scene, lang)) + '</bdi></p>') +
+          '<ul class="recipe-facts"><li>◷ <strong>' + escapeHtml(tr(SITE_TEXT.time, lang)) + ':</strong> <bdi>' + escapeHtml(tr(recipe.time, lang)) + '</bdi></li>' +
+          '<li>◎ <strong>' + escapeHtml(tr(SITE_TEXT.servings, lang)) + ':</strong> <bdi>' + escapeHtml(tr(recipe.servings, lang)) + '</bdi></li>' +
           '<li>◇ <strong>' + escapeHtml(tr(SITE_TEXT.difficulty, lang)) + ':</strong> ' + escapeHtml(tr(DIFF_MAP[recipe.difficulty], lang)) + '</li></ul>' +
           '<div class="detail-cta-row"><button type="button" class="cat-primary cat-primary-' + w + '" id="btn-detail-cook">' + escapeHtml(tr(SITE_TEXT.startCooking, lang)) + '</button>' +
           '<a href="#kitchen/' + w + '" class="cat-secondary">' + escapeHtml(tr(SITE_TEXT.practice360, lang)) + '</a>' +
@@ -846,8 +852,8 @@
           '<p>' + escapeHtml(tr(SITE_TEXT.parentNote, lang)) + '</p>' +
           '<button type="button" class="cat-primary cat-primary-' + w + '" id="btn-detail-swaps">' + escapeHtml(tr(SITE_TEXT.swapsBtn, lang)) + '</button></section>' +
         '<div class="detail-side-boxes">' +
-          (wantHalal ? '<section class="detail-box detail-box-ok"><h2>' + escapeHtml(tr(SITE_TEXT.halal, lang)) + '</h2><p lang="en"><bdi>' + escapeHtml(recipe.halal || tr(SITE_TEXT.halalDefaultNote, lang)) + '</bdi></p></section>' : '') +
-          (recipe.safety ? '<section class="detail-box detail-box-warn"><h2><span aria-hidden="true">⚠ </span>' + escapeHtml(tr(SITE_TEXT.safetyFirst, lang)) + '</h2><p lang="en"><bdi>' + escapeHtml(recipe.safety) + '</bdi></p></section>' : '') +
+          (wantHalal ? '<section class="detail-box detail-box-ok"><h2>' + escapeHtml(tr(SITE_TEXT.halal, lang)) + '</h2><p><bdi>' + escapeHtml(tr(recipe.halal, lang) || tr(SITE_TEXT.halalDefaultNote, lang)) + '</bdi></p></section>' : '') +
+          (recipe.safety ? '<section class="detail-box detail-box-warn"><h2><span aria-hidden="true">⚠ </span>' + escapeHtml(tr(SITE_TEXT.safetyFirst, lang)) + '</h2><p><bdi>' + escapeHtml(tr(recipe.safety, lang)) + '</bdi></p></section>' : '') +
         '</div></div>' +
       '<section class="detail-section"><div class="ing-head"><h2>' + escapeHtml(tr(SITE_TEXT.ingredients, lang)) + '</h2><span id="ing-count" role="status">' + escapeHtml(tr(SITE_TEXT.checkedStatus, lang).replace('{c}', '0').replace('{t}', recipe.ingredients.length)) + '</span></div>' +
         '<div class="ing-progress-track" aria-hidden="true"><div class="ing-progress-fill" id="ing-progress-fill"></div></div>' +
@@ -868,17 +874,16 @@
       '</div>' +
       '<div class="story-body">' +
         '<p class="story-eyebrow">' + escapeHtml(tr(SITE_TEXT.storyTitle, lang)) + '</p>' +
-        '<h2 id="story-heading" class="story-moment" lang="en"><bdi>' + escapeHtml(st.moment) + '</bdi></h2>' +
-        '<p class="story-source" lang="en"><bdi>' + escapeHtml(recipe.source) + '</bdi> · <bdi>' + escapeHtml(st.where) + '</bdi></p>' +
-        '<p class="story-text" lang="en"><bdi>' + escapeHtml(st.text) + '</bdi></p>' +
-        (st.lookFor ? '<p class="story-lookfor"><strong><span aria-hidden="true">👀</span> ' + escapeHtml(tr(SITE_TEXT.lookFor, lang)) + ':</strong> <bdi lang="en">' + escapeHtml(st.lookFor) + '</bdi></p>' : '') +
-        (lang !== 'en' ? '<p class="story-note">' + escapeHtml(tr(SITE_TEXT.storyNote, lang)) + '</p>' : '') +
+        '<h2 id="story-heading" class="story-moment"><bdi>' + escapeHtml(tr(st.moment, lang)) + '</bdi></h2>' +
+        '<p class="story-source"><bdi>' + escapeHtml(tr(recipe.source, lang)) + '</bdi> · <bdi>' + escapeHtml(tr(st.where, lang)) + '</bdi></p>' +
+        '<p class="story-text"><bdi>' + escapeHtml(tr(st.text, lang)) + '</bdi></p>' +
+        (st.lookFor ? '<p class="story-lookfor"><strong><span aria-hidden="true">👀</span> ' + escapeHtml(tr(SITE_TEXT.lookFor, lang)) + ':</strong> <bdi>' + escapeHtml(tr(st.lookFor, lang)) + '</bdi></p>' : '') +
       '</div>' +
     '</section>';
   }
 
   function minutesOf(timeStr) {
-    var s = String(timeStr || '').toLowerCase();
+    var s = enText(timeStr).toLowerCase();
     var h = s.match(/(\d+(?:[.,]\d+)?)\s*h/); var m = s.match(/(\d+)\s*min/);
     var total = (h ? parseFloat(h[1].replace(',', '.')) * 60 : 0) + (m ? parseInt(m[1], 10) : 0);
     return total || 9999;
@@ -896,9 +901,9 @@
       favButtonHtml(r.id, true, lang) +
       '<div class="saved-card-body">' +
         '<h3 class="saved-card-title"><a href="#recipe/' + r.id + '">' + escapeHtml(r.title[lang] || r.title.en) + '</a></h3>' +
-        '<p class="recipe-card-src"><bdi lang="en">' + escapeHtml(r.source) + '</bdi></p>' +
-        (r.story ? '<p class="scene-chip" lang="en"><span aria-hidden="true">🎬</span> <bdi>' + escapeHtml(r.story.moment) + '</bdi></p>' : '') +
-        '<div class="tasting-facts"><span>◷ <bdi lang="en">' + escapeHtml(r.time) + '</bdi></span><span>◇ ' + escapeHtml(tr(DIFF_MAP[r.difficulty], lang)) + '</span></div>' +
+        '<p class="recipe-card-src"><bdi>' + escapeHtml(tr(r.source, lang)) + '</bdi></p>' +
+        (r.story ? '<p class="scene-chip"><span aria-hidden="true">🎬</span> <bdi>' + escapeHtml(tr(r.story.moment, lang)) + '</bdi></p>' : '') +
+        '<div class="tasting-facts"><span>◷ <bdi>' + escapeHtml(tr(r.time, lang)) + '</bdi></span><span>◇ ' + escapeHtml(tr(DIFF_MAP[r.difficulty], lang)) + '</span></div>' +
       '</div>' +
     '</article>';
   }
@@ -972,7 +977,7 @@
   function openSwapsModal(recipe, ctx) {
     var html = '<p>' + escapeHtml(tr(SITE_TEXT.parentNote, ctx.lang)) + '</p>';
     if (recipe.swaps && recipe.swaps.length) {
-      html += '<ul class="detail-list" lang="en">' + recipe.swaps.map(function (s) { return '<li><bdi>' + escapeHtml(s) + '</bdi></li>'; }).join('') + '</ul>';
+      html += '<ul class="detail-list">' + recipe.swaps.map(function (s) { return '<li><bdi>' + escapeHtml(tr(s, ctx.lang)) + '</bdi></li>'; }).join('') + '</ul>';
     } else html += '<p>' + escapeHtml(tr(SITE_TEXT.noSwaps, ctx.lang)) + '</p>';
     ctx.openSiteModal(tr(SITE_TEXT.swapsBtn, ctx.lang), html);
   }
@@ -985,7 +990,7 @@
 
     function draw() {
       var step = recipe.steps[idx];
-      var stepSwap = step ? activeSwaps.filter(function (sw) { return sw.keyword && new RegExp('\\b' + sw.keyword, 'i').test(step.text); }) : [];
+      var stepSwap = step ? activeSwaps.filter(function (sw) { return sw.keyword && new RegExp('\\b' + sw.keyword, 'i').test(enText(step.text)); }) : [];
       var swapHtml = stepSwap.map(function (sw) {
         return '<div class="step-swap-note"><span aria-hidden="true">⇄</span> ' + escapeHtml(tr(SITE_TEXT.usingAltStep, ctx.lang)) + ' <strong>' + escapeHtml(sw.text) + '</strong></div>';
       }).join('');
@@ -995,7 +1000,7 @@
         '<div class="cook-row"><img src="' + info.portrait + '" alt="' + escapeHtml(tr(info.helper, ctx.lang)) + '" class="cook-avatar" />' +
         '<div class="cook-bubble' + (step && step.adultOnly ? ' is-warn' : '') + '"><strong>' + escapeHtml(tr(info.helper, ctx.lang)) + '</strong>' +
         (step && step.adultOnly ? '<p><span class="cat-tag cat-caution">⚠ ' + escapeHtml(tr(SITE_TEXT.adult, ctx.lang)) + '</span> ' + escapeHtml(tr(SITE_TEXT.askAdult, ctx.lang)) + '</p>' : '') +
-        '<p>' + (step ? '<bdi lang="en">' + escapeHtml(step.text) + '</bdi>' : escapeHtml(tr(SITE_TEXT.niceWork, ctx.lang))) + '</p>' + swapHtml + '</div></div>' +
+        '<p>' + (step ? '<bdi>' + escapeHtml(tr(step.text, ctx.lang)) + '</bdi>' : escapeHtml(tr(SITE_TEXT.niceWork, ctx.lang))) + '</p>' + swapHtml + '</div></div>' +
         '<div class="cook-actions">' +
           (step ? '<button type="button" class="ui-btn ui-btn-secondary" id="cook-read">🔊 ' + escapeHtml(tr(SITE_TEXT.readAloud, ctx.lang)) + '</button>' : '') +
           (idx > 0 ? '<button type="button" class="ui-btn ui-btn-secondary" id="cook-back">' + escapeHtml(tr(SITE_TEXT.back, ctx.lang)) + '</button>' : '') +
@@ -1005,7 +1010,7 @@
       if (rb) rb.addEventListener('click', function () {
         if ('speechSynthesis' in window) {
           window.speechSynthesis.cancel();
-          var u = new SpeechSynthesisUtterance(step.text); u.lang = 'en-US'; u.rate = 0.88; window.speechSynthesis.speak(u);
+          var u = new SpeechSynthesisUtterance(tr(step.text, ctx.lang)); u.lang = ctx.lang === 'ar' ? 'ar-SA' : (ctx.lang === 'fr' ? 'fr-FR' : 'en-US'); u.rate = 0.88; window.speechSynthesis.speak(u);
         }
       });
       var bb = document.getElementById('cook-back');
@@ -1052,7 +1057,7 @@
       imgEl.src = 'assets/recipe-photos/' + r.id + '.webp';
       imgEl.alt = r.title[lang] || r.title.en;
       nameEl.textContent = r.title[lang] || r.title.en;
-      metaEl.textContent = '◷ ' + r.time + ' · ◇ ' + tr(DIFF_MAP[r.difficulty], lang);
+      metaEl.textContent = '◷ ' + tr(r.time, lang) + ' · ◇ ' + tr(DIFF_MAP[r.difficulty], lang);
       goEl.href = '#recipe/' + r.id;
     }
 
