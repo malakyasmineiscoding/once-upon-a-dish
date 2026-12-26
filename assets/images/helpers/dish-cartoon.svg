@@ -1,0 +1,10 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 140" role="img" aria-label="Bacon pancakes placeholder illustration">
+  <rect x="4" y="4" width="212" height="132" rx="22" fill="#00a8e8" stroke="#141414" stroke-width="6"/>
+  <ellipse cx="110" cy="108" rx="74" ry="16" fill="#fff" stroke="#141414" stroke-width="4"/>
+  <ellipse cx="110" cy="90" rx="58" ry="18" fill="#f4b942" stroke="#141414" stroke-width="4"/>
+  <ellipse cx="110" cy="74" rx="56" ry="17" fill="#f8c95c" stroke="#141414" stroke-width="4"/>
+  <ellipse cx="110" cy="58" rx="54" ry="16" fill="#ffd970" stroke="#141414" stroke-width="4"/>
+  <path d="M76 52 L144 48 L142 58 L78 62 Z" fill="#ff4d7d" stroke="#141414" stroke-width="3"/>
+  <path d="M88 54 q22-10 44 0 v18 q-8 8-12-4 q-8 14-16 0 q-8 10-16-2z" fill="#d97706" stroke="#141414" stroke-width="3"/>
+  <rect x="98" y="40" width="22" height="12" rx="3" fill="#fff1a8" stroke="#141414" stroke-width="3"/>
+</svg>

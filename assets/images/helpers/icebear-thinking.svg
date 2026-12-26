@@ -1,0 +1,22 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" role="img" aria-label="thinking portrait">
+  <defs>
+    <radialGradient id="g" cx="50%" cy="35%" r="68%">
+      <stop offset="0%" stop-color="#35c2f7"/>
+      <stop offset="100%" stop-color="#008ec7"/>
+    </radialGradient>
+    <clipPath id="clip"><circle cx="60" cy="60" r="51"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="57" fill="#141414"/>
+  <circle cx="60" cy="60" r="53" fill="url(#g)" stroke="#fff6df" stroke-width="2.5"/>
+  <g clip-path="url(#clip)">  <circle cx="38" cy="39" r="11" fill="#ffffff" stroke="#141414" stroke-width="4"/>
+  <circle cx="82" cy="39" r="11" fill="#ffffff" stroke="#141414" stroke-width="4"/>
+  <circle cx="38" cy="39" r="4.5" fill="#d9eef7"/>
+  <circle cx="82" cy="39" r="4.5" fill="#d9eef7"/>
+  <rect x="29" y="34" width="62" height="63" rx="30" fill="#ffffff" stroke="#141414" stroke-width="4"/>
+  <path d="M40 50 L54 53 M66 50 L80 46" stroke="#24191e" stroke-width="3.2" stroke-linecap="round"/> <circle cx="47" cy="60" r="4.5" fill="#24191e"/><circle cx="48.5" cy="58.5" r="1.5" fill="#ffffff"/> <circle cx="73" cy="60" r="4.5" fill="#24191e"/><circle cx="74.5" cy="58.5" r="1.5" fill="#ffffff"/>
+  <ellipse cx="60" cy="70" rx="13" ry="9" fill="#eef6fa" stroke="#141414" stroke-width="2"/>
+  <ellipse cx="60" cy="65" rx="6" ry="4" fill="#141414"/>
+  <path d="M51 79 Q60 75 69 79" fill="none" stroke="#24191e" stroke-width="3.5" stroke-linecap="round"/></g>
+  <circle cx="60" cy="60" r="53" fill="none" stroke="#141414" stroke-width="3.5"/>
+  <circle cx="96" cy="24" r="11" fill="#faf2e1" stroke="#141414" stroke-width="2.5"/><text x="96" y="29" text-anchor="middle" font-family="Georgia,serif" font-size="15" font-weight="bold" fill="#24191e">?</text>
+</svg>

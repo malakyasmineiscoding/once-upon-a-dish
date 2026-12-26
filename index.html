@@ -1,0 +1,628 @@
+<!doctype html>
+<html lang="en" dir="ltr" data-kitchen-theme="disney" data-text-size="normal" data-contrast="normal" data-colorblind="false" data-dyslexia="false" data-reduced-motion="false">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- Installable mobile web app: "Add to Home Screen" opens full-screen like a native app -->
+  <meta name="theme-color" content="#1c2347" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Once Upon a Dish" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=no" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/app/icon-192.png" />
+  <link rel="apple-touch-icon" href="assets/app/apple-touch-icon.png" />
+  <title>Once Upon a Dish — Worlds</title>
+
+  <!-- Typography: Fraunces (storybook display), Fredoka (cartoon pop display), Lexend (body), Noto Sans Arabic (RTL) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Fredoka:wght@600;700&family=Lexend:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/mobile.css" />
+
+  <!-- A-Frame 360° viewer loaded from CDN (graceful 2D fallback on file:// or offline) -->
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link" id="skip-link">Skip to content</a>
+
+  <!-- WORLD BACKDROP: the chosen world's painting lives behind every page -->
+  <div class="world-backdrop" id="world-backdrop" aria-hidden="true">
+    <div class="world-backdrop-layer" data-world="disney" style="background-image:url('assets/worlds/disney-world.jpg')"></div>
+    <div class="world-backdrop-layer" data-world="ghibli" style="background-image:url('assets/worlds/ghibli-world.jpg')"></div>
+    <div class="world-backdrop-layer" data-world="cartoon" style="background-image:url('assets/worlds/cartoon-world.jpg')"></div>
+    <div class="world-backdrop-scrim"></div>
+  </div>
+  <!-- WORLD BLEED: the new world's painting bleeds out from where you clicked, then settles into the background -->
+  <div class="world-bleed" id="world-bleed" aria-hidden="true" hidden>
+    <div class="world-bleed-paint" id="world-bleed-paint"></div>
+    <div class="world-bleed-label" id="world-bleed-label"></div>
+  </div>
+  <p class="sr-only" id="route-announcer" aria-live="polite"></p>
+  <!-- Magic wand sparkle trail (decorative; mouse only, off with reduced motion / high contrast) -->
+  <div class="wand-sparkles" id="wand-sparkles" aria-hidden="true"></div>
+
+  <!-- AMBIENT FLOATING FOOD LAYER (real drawn food SVGs tailored per active world theme) -->
+  <div class="floating-foods" id="floating-foods" aria-hidden="true"></div>
+  <div class="food-pop-layer" id="food-pop-layer" aria-hidden="true"></div>
+
+  <!-- STREAMLINED TOP HEADER -->
+  <header class="site-header" role="banner">
+    <div class="site-header-inner">
+      <a href="#worlds" class="site-brand" id="brand-link">
+        <span class="site-brand-mark" aria-hidden="true">
+          <img src="assets/figma/63df6ed462abac63.svg" alt="" class="mark-big" />
+          <img src="assets/figma/473cbf5a3ac2238f.svg" alt="" class="mark-small" />
+        </span>
+        <span id="site-brand-text">Once Upon a Dish</span>
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation" id="site-nav">
+        <a href="#worlds" class="site-nav-link is-active" data-route="worlds" id="nav-worlds" aria-current="page">
+          <span id="nav-worlds-label">Worlds</span>
+          <img src="assets/figma/dbd0bffa0fe2e275.svg" alt="" class="nav-crest" aria-hidden="true" />
+        </a>
+        <a href="#recipes" class="site-nav-link" data-route="recipes" id="nav-recipes">
+          <span id="nav-recipes-label">Recipes</span>
+          <img src="assets/figma/dbd0bffa0fe2e275.svg" alt="" class="nav-crest" aria-hidden="true" />
+        </a>
+        <a href="#kitchen" class="site-nav-link" data-route="kitchen" id="nav-kitchen">
+          <span id="nav-kitchen-label">360° Kitchen</span>
+          <img src="assets/figma/dbd0bffa0fe2e275.svg" alt="" class="nav-crest" aria-hidden="true" />
+        </a>
+        <a href="#saved" class="site-nav-link" data-route="saved" id="nav-saved">
+          <span aria-hidden="true" class="nav-heart">♥</span>
+          <span id="nav-saved-label">Saved</span>
+          <span class="badge-count nav-saved-count" id="nav-saved-count" hidden>0</span>
+          <img src="assets/figma/dbd0bffa0fe2e275.svg" alt="" class="nav-crest" aria-hidden="true" />
+        </a>
+        <a href="#about" class="site-nav-link" data-route="about" id="nav-about">
+          <span id="nav-about-label">About</span>
+          <img src="assets/figma/dbd0bffa0fe2e275.svg" alt="" class="nav-crest" aria-hidden="true" />
+        </a>
+      </nav>
+
+      <!-- ONE TIDY TOP-CORNER MENU (Language + Allergies + Accessibility) -->
+      <div class="menu-wrap" id="settings-menu-wrap">
+        <button type="button" class="ui-btn ui-btn-menu" id="settings-menu-btn" aria-haspopup="true" aria-expanded="false" aria-controls="settings-popover">
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>
+          </svg>
+          <span id="settings-menu-label">Menu</span>
+          <span class="menu-lang-tag" id="menu-lang-tag" dir="ltr">EN</span>
+          <span class="badge-count" id="allergy-count" hidden>0</span>
+        </button>
+
+        <div class="settings-popover" id="settings-popover" hidden>
+          <div class="popover-section">
+            <p class="popover-label" id="popover-lang-label">Language</p>
+            <div class="popover-langs" role="group" aria-labelledby="popover-lang-label">
+              <button type="button" class="lang-option" data-lang="ar" lang="ar" dir="rtl" aria-pressed="false">العربية</button>
+              <button type="button" class="lang-option" data-lang="fr" lang="fr" dir="ltr" aria-pressed="false">Français</button>
+              <button type="button" class="lang-option is-active" data-lang="en" lang="en" dir="ltr" aria-pressed="true">English</button>
+            </div>
+          </div>
+
+          <hr class="popover-divider" />
+
+          <div class="popover-actions">
+            <button type="button" class="popover-item" id="btn-allergies" aria-haspopup="dialog" aria-controls="drawer-allergies" aria-expanded="false">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+              <span id="btn-allergies-label">Allergies &amp; diets</span>
+              <span class="badge-count" id="allergy-count-inner" hidden>0</span>
+            </button>
+
+            <button type="button" class="popover-item" id="btn-a11y" aria-haspopup="dialog" aria-controls="drawer-a11y" aria-expanded="false">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="4.5" r="2"/>
+                <path d="M5 9.5h14M12 9.5v5M9 20l3-5.5 3 5.5"/>
+              </svg>
+              <span id="btn-a11y-label">Accessibility</span>
+            </button>
+
+            <button type="button" class="popover-item" id="btn-install" hidden>
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7M9 11l3 3 3-3M10 18h4"/>
+              </svg>
+              <span id="btn-install-label">Add to Home Screen</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <!-- FIGMA MAKE PAGES (#worlds default, #recipes, #recipe/:id, #about) -->
+    <div id="site-view" class="site-view"></div>
+
+    <!-- FULL-BLEED 360° KITCHEN HERO (#kitchen / #kitchen/:world) -->
+    <div id="kitchen-view" class="kitchen-view" hidden>
+      <section class="kitchen-stage" id="kitchen-stage" tabindex="-1" aria-label="360 degree interactive kitchen">
+        <!-- A-Frame 3D Canvas -->
+        <div class="aframe-wrap" id="aframe-wrap">
+          <a-scene
+            id="kitchen-scene"
+            embedded
+            vr-mode-ui="enabled: false"
+            device-orientation-permission-ui="enabled: false"
+            loading-screen="enabled: false"
+            renderer="antialias: true; colorManagement: true; preserveDrawingBuffer: true;"
+          >
+            <a-assets timeout="10000">
+              <img id="pano-disney" alt="" src="assets/images/kitchen-disney.jpg" crossorigin="anonymous" />
+              <img id="pano-ghibli" alt="" src="assets/images/kitchen-ghibli.jpg" crossorigin="anonymous" />
+              <img id="pano-cartoon" alt="" src="assets/images/kitchen-cartoon.jpg" crossorigin="anonymous" />
+            </a-assets>
+            <a-sky
+              id="kitchen-sky"
+              src="#pano-disney"
+              position="0 0 0"
+              rotation="0 -90 0"
+              radius="50"
+              segments-width="64"
+              segments-height="32"
+            ></a-sky>
+            <a-camera
+              id="main-camera"
+              position="0 0 0"
+              rotation="0 0 0"
+              fov="68"
+              look-controls="enabled: false"
+              wasd-controls="enabled: false"
+            ></a-camera>
+          </a-scene>
+        </div>
+
+        <!-- Automatic 2D equirectangular fallback for double-click file:// mode -->
+        <div class="fallback-pano" id="fallback-pano" hidden aria-hidden="true">
+          <div class="fallback-pano-track" id="fallback-pano-track">
+            <img class="fallback-img" id="fallback-img-a" alt="" draggable="false" />
+            <img class="fallback-img" id="fallback-img-b" alt="" draggable="false" />
+            <img class="fallback-img" id="fallback-img-c" alt="" draggable="false" />
+          </div>
+        </div>
+
+        <!-- Soft atmospheric vignette -->
+        <div class="stage-vignette" aria-hidden="true"></div>
+
+        <!-- Pointer drag surface & shimmer ring hotspots -->
+        <div class="drag-surface" id="drag-surface" aria-hidden="true"></div>
+        <div class="hotspot-layer" id="hotspot-layer" role="group" aria-label="Kitchen items"></div>
+        <div class="sparkle-layer" id="sparkle-layer" aria-hidden="true"></div>
+
+        <!-- FLOATING TOP HUD: drag hint | floating franchise pill | Hint & Need help? -->
+        <div class="stage-top-hud">
+          <div class="drag-hint" id="drag-hint" role="status">
+            <span aria-hidden="true">↔</span>
+            <span id="drag-hint-text">Drag to look around</span>
+          </div>
+
+          <div class="floating-franchise-pill" role="group" aria-label="Kitchen worlds" id="franchise-tablist">
+            <button type="button" class="world-pill-btn is-active" id="tab-disney" data-franchise="disney" aria-pressed="true">
+              <span aria-hidden="true">✦</span>
+              <span class="franchise-name">Disney</span>
+            </button>
+            <button type="button" class="world-pill-btn" id="tab-ghibli" data-franchise="ghibli" aria-pressed="false">
+              <span aria-hidden="true">🌿</span>
+              <span class="franchise-name">Ghibli</span>
+            </button>
+            <button type="button" class="world-pill-btn" id="tab-cartoon" data-franchise="cartoon" aria-pressed="false">
+              <span aria-hidden="true">★</span>
+              <span class="franchise-name">Cartoon Network</span>
+            </button>
+          </div>
+
+          <div class="stage-actions">
+            <button type="button" class="ui-btn ui-btn-ghost" id="btn-hint">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2v.3h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/>
+              </svg>
+              <span id="btn-hint-label">Hint</span>
+            </button>
+            <button type="button" class="ui-btn ui-btn-ghost" id="btn-help" aria-haspopup="dialog" aria-controls="modal-help">
+              <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 3.5"/><circle cx="12" cy="17" r="0.6" fill="currentColor"/>
+              </svg>
+              <span id="btn-help-label">Need help?</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- QUEST CARD: always says what to do next and which way to turn -->
+        <div class="quest-card" id="quest-card" hidden>
+          <img src="" alt="" class="quest-icon" id="quest-icon" />
+          <div class="quest-text">
+            <span class="quest-step" id="quest-step">Step 1 of 5</span>
+            <strong class="quest-title" id="quest-title">Find: Flour sack</strong>
+            <span class="quest-dir" id="quest-dir" aria-live="polite">Turn right</span>
+          </div>
+          <span class="quest-adult" id="quest-adult" hidden><span aria-hidden="true">⚠</span> <span id="quest-adult-text">Grown-up check</span></span>
+          <button type="button" class="ui-btn ui-btn-primary quest-show" id="quest-show">
+            <span aria-hidden="true">🧭</span> <span id="quest-show-label">Show me</span>
+          </button>
+        </div>
+
+        <!-- Edge pointers: point toward the next item when it's off-screen -->
+        <button type="button" class="edge-pointer edge-left" id="edge-left" hidden>
+          <span class="edge-arrow" aria-hidden="true">◀</span>
+          <img src="" alt="" class="edge-icon" id="edge-left-icon" />
+        </button>
+        <button type="button" class="edge-pointer edge-right" id="edge-right" hidden>
+          <img src="" alt="" class="edge-icon" id="edge-right-icon" />
+          <span class="edge-arrow" aria-hidden="true">▶</span>
+        </button>
+
+        <!-- Spatially Fixed Left / Right Pan Arrows -->
+        <button type="button" class="pan-btn pan-left" id="btn-pan-left" aria-label="Look left">
+          <span dir="ltr" aria-hidden="true">‹</span>
+        </button>
+        <button type="button" class="pan-btn pan-right" id="btn-pan-right" aria-label="Look right">
+          <span dir="ltr" aria-hidden="true">›</span>
+        </button>
+
+        <!-- Gentle Wrong-Order / Collected Feedback Toast -->
+        <div class="gentle-toast" id="gentle-toast" role="status" aria-live="polite" hidden>
+          <span id="gentle-toast-text"></span>
+        </div>
+
+        <!-- LARGER COLLAPSIBLE STORYBOOK HELPER (bottom-left; mirrors to bottom-right in Arabic RTL) -->
+        <aside class="helper-panel" id="helper-panel" aria-live="polite" aria-label="Cooking helper">
+          <button type="button" class="helper-portrait-btn" id="helper-portrait-toggle" aria-expanded="true" aria-controls="helper-bubble" aria-label="Hide helper message" data-helper-mood="neutral">
+            <img id="helper-avatar" src="assets/characters/tiana.jpg" alt="Tiana" class="helper-avatar" />
+            <span class="helper-mood-badge" id="helper-mood-badge" aria-hidden="true">✨</span>
+          </button>
+
+          <div class="helper-bubble" id="helper-bubble">
+            <div class="helper-header">
+              <strong class="helper-name" id="helper-name">Tiana</strong>
+              <button type="button" class="helper-collapse-btn" id="btn-collapse-helper" aria-expanded="true" aria-controls="helper-bubble">
+                <span id="collapse-helper-label">Hide</span>
+                <span aria-hidden="true" class="collapse-chevron">−</span>
+              </button>
+            </div>
+            <p class="helper-message" id="helper-message">Welcome! Let’s grab the flour sack first.</p>
+            <div class="helper-controls">
+              <button type="button" class="ui-btn ui-btn-small" id="btn-read-aloud" aria-pressed="false">
+                <span aria-hidden="true" id="read-icon">🔊</span>
+                <span id="read-label">Read aloud</span>
+              </button>
+              <span class="reading-status" id="reading-status" hidden>
+                <span class="dot-live" aria-hidden="true"></span>
+                <span id="reading-status-text">Reading...</span>
+              </span>
+            </div>
+          </div>
+
+          <button type="button" class="ui-btn ui-btn-small helper-expand-pill" id="btn-expand-helper" hidden>
+            <span id="expand-helper-label">Show Tiana</span>
+          </button>
+        </aside>
+
+        <!-- COMPACT FLOATING INGREDIENT TRAY PILL (bottom center) -->
+        <div class="tray-pill" id="tray-pill" role="region" aria-label="Ingredient tray">
+          <div class="tray-pill-meta">
+            <strong class="tray-dish-name" id="dish-name">Beignets</strong>
+            <span class="tray-progress-text" id="progress-text" role="status" aria-live="polite">0 of 5 items</span>
+            <div class="tray-progress-track" aria-hidden="true">
+              <div class="tray-progress-fill" id="progress-fill"></div>
+            </div>
+          </div>
+          <ol class="tray-icons" id="ingredient-tray" aria-label="Cooking steps"></ol>
+        </div>
+
+        <div class="angle-chip" id="angle-chip" aria-hidden="true"><span dir="ltr" id="angle-chip-val">0°</span></div>
+
+        <!-- Magnifier: zoom the 360° view for players with low vision (also: + / − keys, pinch, mouse wheel) -->
+        <div class="zoom-controls" id="zoom-controls" role="group" aria-label="Zoom">
+          <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Zoom in" aria-keyshortcuts="+">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M10.5 7.5v6M7.5 10.5h6"/></svg>
+          </button>
+          <button type="button" class="zoom-level" id="btn-zoom-reset" aria-label="Reset zoom" aria-keyshortcuts="0"><span dir="ltr" id="zoom-level-val">1×</span></button>
+          <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Zoom out" aria-keyshortcuts="-">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21M7.5 10.5h6"/></svg>
+          </button>
+          <span class="sr-only" id="zoom-status" role="status" aria-live="polite"></span>
+        </div>
+
+        <!-- Intro Overlay -->
+        <div class="overlay" id="overlay-intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+          <div class="overlay-card intro-card">
+            <img src="assets/images/helpers/dish-disney.svg" alt="Dish illustration" class="intro-dish-img" id="intro-dish-img" />
+            <p class="intro-franchise" id="intro-franchise">Disney</p>
+            <h1 class="intro-title" id="intro-title">Beignets</h1>
+            <p class="intro-helper" id="intro-helper">Tiana will help you cook!</p>
+            <div class="intro-quest">
+              <h2 id="intro-quest-title">Your cooking quest</h2>
+              <ol class="intro-quest-list" id="intro-quest-list"></ol>
+              <p class="intro-minigames" id="intro-minigames" hidden>🎮 <span id="intro-minigames-text">Hands-on mini-games in every step!</span></p>
+            </div>
+            <div class="intro-howto">
+              <h2 id="intro-howto-title">How to play</h2>
+              <ol class="howto-steps">
+                <li><span class="howto-ico" aria-hidden="true">🧭</span><span id="intro-howto-1"></span></li>
+                <li><span class="howto-ico" aria-hidden="true">👆</span><span id="intro-howto-2"></span></li>
+                <li><span class="howto-ico" aria-hidden="true">🧺</span><span id="intro-howto-3"></span></li>
+              </ol>
+            </div>
+            <div class="intro-actions">
+              <button type="button" class="ui-btn ui-btn-secondary" id="intro-read-toggle" aria-pressed="false">
+                <span aria-hidden="true">🔊</span>
+                <span id="intro-read-label">Read aloud</span>
+              </button>
+              <button type="button" class="ui-btn ui-btn-primary start-btn" id="btn-start">
+                <span aria-hidden="true">▶</span>
+                <span id="btn-start-label">Start Cooking</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Close-Up Cooking Step Action Screen (Steps 1-5) -->
+        <div class="overlay" id="overlay-step-action" role="dialog" aria-modal="true" aria-labelledby="step-action-heading" hidden>
+          <div class="overlay-card step-action-card">
+            <div class="step-action-media" id="step-action-media">
+              <img src="assets/images/steps/disney-step-1.jpg" alt="" id="step-action-img" class="step-action-img" />
+              <span class="step-action-pill" id="step-action-pill">Step 1 of 5</span>
+            </div>
+            <p class="step-action-eyebrow" id="step-action-eyebrow" hidden></p>
+            <h2 class="step-action-heading" id="step-action-heading">Measure the Flour</h2>
+            <p class="step-action-desc" id="step-action-desc">Find the flour sack on the counter.</p>
+            <div class="step-action-swap" id="step-action-swap" hidden>
+              <span aria-hidden="true">⇄</span>
+              <span id="step-action-swap-text"></span>
+            </div>
+            <div class="step-action-adult" id="step-action-adult" role="alert" hidden>
+              <span aria-hidden="true">⚠️</span>
+              <span id="step-action-adult-text">Ask a grown-up to help with this step</span>
+            </div>
+            <div class="step-action-game" id="step-action-game" hidden></div>
+            <div class="step-action-progress-track" aria-hidden="true">
+              <div class="step-action-progress-fill" id="step-action-progress-fill"></div>
+            </div>
+            <div class="step-action-buttons">
+              <button type="button" class="ui-btn ui-btn-secondary" id="btn-step-action-back">Back to 360° kitchen</button>
+              <button type="button" class="ui-btn ui-btn-primary" id="btn-step-action-do">Scoop &amp; Add Flour</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dish Complete Overlay -->
+        <div class="overlay" id="overlay-complete" role="dialog" aria-modal="true" aria-labelledby="complete-title" hidden>
+          <div class="overlay-card complete-card">
+            <div class="confetti" id="confetti" aria-hidden="true"></div>
+            <div class="complete-hero">
+              <img src="" alt="" class="complete-dish-photo" id="complete-dish-photo" />
+              <img src="assets/characters/tiana.jpg" alt="Tiana celebrating" class="complete-helper-img" id="complete-helper-img" />
+            </div>
+            <h2 class="complete-title" id="complete-title">You made it!</h2>
+            <p class="complete-subtitle" id="complete-subtitle">Great cooking! Every item is in your tray.</p>
+            <p class="complete-dish-name" id="complete-dish-name">Beignets</p>
+            <div class="complete-scene">
+              <strong id="complete-scene-label">In the story</strong>
+              <p id="complete-scene-text"></p>
+            </div>
+            <div class="complete-actions">
+              <button type="button" class="ui-btn ui-btn-primary" id="btn-cook-again">
+                <span aria-hidden="true">🔁</span>
+                <span id="btn-cook-again-label">Cook again</span>
+              </button>
+              <button type="button" class="ui-btn ui-btn-secondary" id="btn-see-recipe">
+                <span aria-hidden="true">📖</span>
+                <span id="btn-see-recipe-label">See the recipe</span>
+              </button>
+              <button type="button" class="ui-btn ui-btn-secondary" id="btn-learn-origin">
+                <span aria-hidden="true">🎬</span>
+                <span id="btn-learn-origin-label">See the scene it comes from</span>
+              </button>
+              <button type="button" class="ui-btn ui-btn-secondary" id="btn-other-world">
+                <span aria-hidden="true">🌍</span>
+                <span id="btn-other-world-label">Try another world</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TWO-COLUMN "WHERE THIS DISH COMES FROM" CARD -->
+      <section class="origin-wrap" id="origin-section" aria-labelledby="origin-heading">
+        <article class="origin-card">
+          <div class="origin-media">
+            <img src="assets/images/origin-disney.jpg" alt="Storybook illustration of the dish" id="origin-img" class="origin-img" />
+            <span class="origin-media-badge" id="origin-media-badge">From the story</span>
+          </div>
+          <div class="origin-content">
+            <p class="origin-eyebrow" id="origin-franchise-eyebrow">Disney · Beignets</p>
+            <p class="origin-source" id="origin-source"></p>
+            <h2 id="origin-heading">Where This Dish Comes From</h2>
+            <p class="origin-story" id="origin-text">Placeholder origin note.</p>
+            <p class="safety-inline" id="origin-safety-note">
+              <span aria-hidden="true">⚠️</span>
+              <span>Always double-check ingredients with a grown-up.</span>
+            </p>
+            <div class="origin-actions">
+              <button type="button" class="ui-btn ui-btn-primary" id="btn-try-kitchen">
+                <span aria-hidden="true">🧭</span>
+                <span id="btn-try-kitchen-label">Try it in the 360° kitchen</span>
+              </button>
+              <a href="#recipe/tiana-beignets" class="ui-btn ui-btn-secondary" id="origin-recipe-link">
+                <span id="origin-recipe-label">See the full recipe</span>
+              </a>
+            </div>
+          </div>
+        </article>
+      </section>
+    </div>
+  </main>
+
+  <!-- SITE TOAST (saved / removed with undo) -->
+  <div class="site-toast" id="site-toast" role="status" aria-live="polite" hidden>
+    <span class="site-toast-text" id="site-toast-text"></span>
+    <span class="site-toast-actions" id="site-toast-actions"></span>
+  </div>
+
+  <!-- CONSISTENT BRANDED FOOTER -->
+  <footer class="site-footer">
+    <div class="site-footer-inner">
+      <p class="footer-eye" id="footer-brand">Once Upon a Dish · Big adventures for little chefs</p>
+      <p class="footer-copy" id="footer-copy">Made for every little chef · <bdi>AR / FR / EN</bdi></p>
+    </div>
+  </footer>
+
+  <!-- MOBILE APP TAB BAR (shown on phones only; replaces the top links) -->
+  <nav class="tab-bar" id="tab-bar" aria-label="App navigation">
+    <a href="#worlds" class="tab-link" data-route="worlds">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.4l-5.2 2.7 1-5.8L3.5 9.2l5.9-.8z"/></svg>
+      <span class="tab-label" id="tab-worlds-label">Worlds</span>
+    </a>
+    <a href="#recipes" class="tab-link" data-route="recipes">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 11.5h5"/></svg>
+      <span class="tab-label" id="tab-recipes-label">Recipes</span>
+    </a>
+    <a href="#kitchen" class="tab-link tab-link-kitchen" data-route="kitchen">
+      <span class="tab-orb" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11h16v3a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z"/><path d="M2 11h20M9 4c0 1.5 1.5 1.5 1.5 3M13.5 4c0 1.5 1.5 1.5 1.5 3"/></svg>
+      </span>
+      <span class="tab-label" id="tab-kitchen-label">360° Kitchen</span>
+    </a>
+    <a href="#saved" class="tab-link" data-route="saved" id="tab-saved">
+      <span class="tab-icon-wrap">
+        <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg>
+        <span class="tab-badge" id="tab-saved-count" aria-hidden="true" hidden>0</span>
+      </span>
+      <span class="tab-label" id="tab-saved-label">Saved</span>
+    </a>
+    <a href="#about" class="tab-link" data-route="about">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+      <span class="tab-label" id="tab-about-label">About</span>
+    </a>
+  </nav>
+
+  <!-- MODAL: NEED HELP? -->
+  <div class="modal-backdrop" id="modal-help" role="dialog" aria-modal="true" aria-labelledby="help-title" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="help-title">Need help?</h2>
+        <button type="button" class="close-btn" data-close="modal-help" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body">
+        <h3 id="help-controls-title">Easy ways to move</h3>
+        <p id="help-controls-text"></p>
+        <h3 id="help-tip-title">Tip for this step</h3>
+        <p class="tip-box" id="help-step-tip"></p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="ui-btn ui-btn-primary" id="help-hint-btn">
+          <span aria-hidden="true">💡</span>
+          <span id="help-hint-btn-label">Highlight next item</span>
+        </button>
+        <button type="button" class="ui-btn ui-btn-secondary" data-close="modal-help" id="help-close-btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: RECIPE SWAPS / GUIDED COOK -->
+  <div class="modal-backdrop" id="modal-site" role="dialog" aria-modal="true" aria-labelledby="site-modal-title" hidden>
+    <div class="modal-card modal-wide">
+      <div class="modal-header">
+        <h2 id="site-modal-title">Details</h2>
+        <button type="button" class="close-btn" data-close="modal-site" aria-label="Close">×</button>
+      </div>
+      <div class="modal-body" id="site-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- SIDE DRAWER: ALLERGIES & DIETS -->
+  <aside class="side-drawer" id="drawer-allergies" role="dialog" aria-modal="true" aria-labelledby="allergies-title" hidden>
+    <div class="drawer-header">
+      <h2 id="allergies-title">Allergies and diets</h2>
+      <button type="button" class="close-btn" data-close="drawer-allergies" aria-label="Close">×</button>
+    </div>
+    <div class="drawer-body">
+      <p id="allergies-intro">Tick any allergies or diets to flag recipes and swap affected items in the 360° kitchen.</p>
+      <div class="allergy-callout">
+        <span aria-hidden="true">⚠️</span>
+        <strong id="allergies-note">Always double-check ingredients with a grown-up.</strong>
+      </div>
+      <p class="disclaimer-text" id="allergies-disclaimer">This prototype offers helpful suggestions only and cannot guarantee any recipe is safe for severe allergies.</p>
+      <div class="bulk-actions" role="group" aria-label="Select allergies and diets">
+        <button type="button" class="bulk-btn" id="btn-select-all-allergies">Select all</button>
+        <button type="button" class="bulk-btn" id="btn-clear-allergies">Unselect all</button>
+      </div>
+      <fieldset class="checkbox-grid" id="allergen-checkboxes">
+        <legend class="sr-only">Allergies and diets</legend>
+      </fieldset>
+      <p class="sr-only" id="allergies-status" role="status" aria-live="polite"></p>
+    </div>
+  </aside>
+
+  <!-- SIDE DRAWER: ACCESSIBILITY -->
+  <aside class="side-drawer" id="drawer-a11y" role="dialog" aria-modal="true" aria-labelledby="a11y-title" hidden>
+    <div class="drawer-header">
+      <h2 id="a11y-title">Accessibility</h2>
+      <button type="button" class="close-btn" data-close="drawer-a11y" aria-label="Close">×</button>
+    </div>
+    <div class="drawer-body">
+      <fieldset class="control-block">
+        <legend id="a11y-textsize-label">Text size</legend>
+        <div class="segmented" role="group" aria-labelledby="a11y-textsize-label">
+          <button type="button" class="seg-btn is-active" data-text-size="normal" aria-pressed="true" id="size-normal">Normal</button>
+          <button type="button" class="seg-btn" data-text-size="large" aria-pressed="false" id="size-large">Large</button>
+          <button type="button" class="seg-btn" data-text-size="xlarge" aria-pressed="false" id="size-xlarge">Extra large</button>
+        </div>
+      </fieldset>
+      <div class="bulk-actions" role="group" aria-label="Accessibility options">
+        <button type="button" class="bulk-btn" id="btn-a11y-all-on">Select all</button>
+        <button type="button" class="bulk-btn" id="btn-a11y-all-off">Unselect all</button>
+      </div>
+      <p class="sr-only" id="a11y-status" role="status" aria-live="polite"></p>
+      <div class="toggle-list" id="a11y-toggle-list">
+        <label class="toggle-item">
+          <input type="checkbox" id="toggle-magnify" />
+          <span id="label-magnify">Magnify the 360° kitchen (zoom in, bigger rings and labels)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="toggle-wand" />
+          <span id="label-wand">Magic wand cursor with sparkles</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="toggle-dyslexia" />
+          <span id="label-dyslexia">Dyslexia-friendly spacing (Lexend font)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="toggle-contrast" />
+          <span id="label-contrast">High-contrast mode</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="toggle-colorblind" />
+          <span id="label-colorblind">Color-blind-safe palette</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="toggle-reduced-motion" />
+          <span id="label-reduced-motion">Reduce motion (no pulsing, wiggle, or sparkles)</span>
+        </label>
+        <label class="toggle-item">
+          <input type="checkbox" id="toggle-read-default" />
+          <span id="label-read-default">Read helper messages aloud automatically</span>
+        </label>
+      </div>
+      <p class="saved-note" id="a11y-saved-note">Settings save automatically in this browser.</p>
+    </div>
+  </aside>
+
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+
+  <script src="data/panoramas-inline.js" defer></script>
+  <script src="data/kitchen-data-fallback.js" defer></script>
+  <script src="data/catalog-data-fallback.js" defer></script>
+  <script src="js/scene.js" defer></script>
+  <script src="js/minigames.js" defer></script>
+  <script src="js/site.js" defer></script>
+  <script src="js/app.js" defer></script>
+</body>
+</html>
